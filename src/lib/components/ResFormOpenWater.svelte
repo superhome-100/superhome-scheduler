@@ -41,8 +41,8 @@
 	let preferAM = rsv?.attributes?.preferAM ?? false;
 	let pulley = rsv?.pulley ?? true;
 	let extraBottomWeight = rsv?.extraBottomWeight || false;
-	let bottomPlate = rsv?.bottomPlate || false;
-	let largeBuoy = rsv?.largeBuoy || false;
+	let bottomPlate = rsv == null ? true : (rsv.bottomPlate ?? false);
+	let largeBuoy = rsv == null ? true : (rsv.largeBuoy ?? false);
 	let discipline = rsv?.attributes?.discipline ?? rsv?.attributes?.cbs_discipline ?? undefined;
 	let diveTime = rsv?.attributes?.diveTime ?? rsv?.attributes?.cbs_diveTime ?? undefined;
 	let allowAutoAdjust = rsv?.allowAutoAdjust ?? true;

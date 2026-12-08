@@ -9,8 +9,8 @@ function getGroupOpts(grp: OWSubmission[]) {
 	};
 	for (let rsv of grp) {
 		grpOpts.pulley = grpOpts.pulley ?? rsv.pulley ?? null;
-		grpOpts.bottomPlate = grpOpts.bottomPlate ?? rsv.bottomPlate ?? null;
-		grpOpts.largeBuoy = grpOpts.largeBuoy ?? rsv.largeBuoy ?? null;
+		grpOpts.bottomPlate = grpOpts.bottomPlate || (rsv.bottomPlate === true);
+		grpOpts.largeBuoy = grpOpts.largeBuoy || (rsv.largeBuoy === true);
 	}
 	return grpOpts;
 }
