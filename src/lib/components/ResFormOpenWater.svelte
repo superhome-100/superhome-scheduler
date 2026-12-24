@@ -3,6 +3,8 @@
 	import {
 		adminView,
 		buoyDesc,
+		isAutoPlatformAvailableOnThisDate,
+		isAutoPlatformCbsAvailableOnThisDate,
 		isCbsAvailableOnThisDate,
 		isMyReservation,
 		isProSafetyAvailableOnThisDate,
@@ -63,6 +65,9 @@
 	].includes(resType);
 
 	$: isCbsAvailable = isCbsAvailableOnThisDate($storedSettings, dayStr);
+	$: isPlatformAvailable = isAutoPlatformAvailableOnThisDate($storedSettings, dayStr);
+	$: isPlatformCbsAvailable = isAutoPlatformCbsAvailableOnThisDate($storedSettings, dayStr);
+	$: keepOriginalType = rsv != null && (viewOnly || rsv.date === dayStr);
 	$: isProSafetyAvailable = isProSafetyAvailableOnThisDate($storedSettings, dayStr);
 
 	$: isAdminView = adminView($storedUser, viewOnly);
@@ -143,6 +148,7 @@
 		<InputLabel label="Type" forInput="formResType">
 			<select
 				id="formResType"
+				required
 				disabled={viewOnly || resTypeModDisabled(rsv)}
 				bind:value={resType}
 				name="resType"
@@ -150,10 +156,13 @@
 			>
 				<option value="course">Course/Coaching</option>
 				<option value="autonomous">Autonomous on Buoy (0-89m)</option>
-				<option value="autonomousPlatform">Autonomous on Platform (0-99m)</option>
-				{#if isCbsAvailable}
+				{#if isPlatformAvailable || (keepOriginalType && rsv?.resType === 'autonomousPlatform')}
+					<option value="autonomousPlatform">Autonomous on Platform (0-99m)</option>
+				{/if}
+				{#if isCbsAvailable || (keepOriginalType && rsv?.resType === 'competitionSetupCBS')}
 					<option value="competitionSetupCBS">Competition-Setup Training (0-130m)</option>
-				{:else}
+				{/if}
+				{#if isPlatformCbsAvailable || (keepOriginalType && rsv?.resType === 'autonomousPlatformCBS')}
 					<option value="autonomousPlatformCBS">Autonomous on Platform+CBS (90-130m)</option>
 				{/if}
 				{#if isProSafetyAvailable}

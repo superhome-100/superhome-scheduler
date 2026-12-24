@@ -51,6 +51,8 @@ interface ValueMap {
 	poolLanes: string[];
 	// THEN jsonb_typeof("value") = 'array' AND jsonb_path_exists("value", '$[*] ? (@.type() != "string")') = FALSE
 
+	autoPlatformAvailableOnTheseDaysOfTheWeek: number[];
+	autoPlatformCbsAvailableOnTheseDaysOfTheWeek: number[];
 	cbsAvailableOnTheseDaysOfTheWeek: number[];
 	proSafetyAvailableOnTheseDaysOfTheWeek: number[];
 	// THEN jsonb_typeof("value") = 'array' AND jsonb_path_exists("value", '$[*] ? (@.type() != "number")') = FALSE
@@ -96,6 +98,8 @@ const fallbackValues: ValueMap = {
 	classrooms: ['3', '2'],
 	poolLanes: ['1', '2', '3', '4', '5', '6', '7', '8'],
 
+	autoPlatformAvailableOnTheseDaysOfTheWeek: [1, 2, 3, 4, 5, 6, 7],
+	autoPlatformCbsAvailableOnTheseDaysOfTheWeek: [1, 2, 3, 4, 5, 6, 7],
 	cbsAvailableOnTheseDaysOfTheWeek: [],
 	proSafetyAvailableOnTheseDaysOfTheWeek: []
 };

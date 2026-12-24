@@ -197,6 +197,16 @@ export const isCbsAvailableOnThisDate = (sm: SettingsManager, dateStr: string) =
 		.includes(day.day());
 };
 
+export const isAutoPlatformAvailableOnThisDate = (sm: SettingsManager, dateStr: string) => {
+	const day = PanglaoDayJs(dateStr).day();
+	return sm.get('autoPlatformAvailableOnTheseDaysOfTheWeek', dateStr).some((d) => d % 7 === day);
+};
+
+export const isAutoPlatformCbsAvailableOnThisDate = (sm: SettingsManager, dateStr: string) => {
+	const day = PanglaoDayJs(dateStr).day();
+	return sm.get('autoPlatformCbsAvailableOnTheseDaysOfTheWeek', dateStr).some((d) => d % 7 === day);
+};
+
 export const isProSafetyAvailableOnThisDate = (sm: SettingsManager, dateStr: string) => {
 	const day = PanglaoDayJs(dateStr);
 	return sm
