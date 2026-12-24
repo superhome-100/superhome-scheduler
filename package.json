@@ -1,6 +1,6 @@
 {
     "name": "superhome-scheduler",
-    "version": "0.4.167",
+    "version": "0.4.168",
     "private": true,
     "scripts": {
         "dev": "PUBLIC_STAGE=local vite dev",

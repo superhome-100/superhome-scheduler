@@ -30,7 +30,7 @@ import dayjs from 'dayjs';
 import Papa from 'papaparse';
 import { supabaseServiceRole } from './supabase';
 import { pushNotificationService } from './push';
-import { isCbsAvailableOnThisDate } from '$lib/utils';
+import { isAutoPlatformCbsAvailableOnThisDate, isCbsAvailableOnThisDate } from '$lib/utils';
 
 
 export async function getReservationsCsv() {
@@ -192,6 +192,15 @@ async function getUserOverlappingReservations(settings: SettingsManager, sub: Re
 	return overlapping.filter((rsv) => userIds.includes(rsv.user));
 }
 
+function validateCbsSchedule(settings: SettingsManager, type: string | null | undefined, date: string) {
+	if (type === ReservationType.competitionSetupCBS && !isCbsAvailableOnThisDate(settings, date)) {
+		throw new ValidationError('Competition setup training is not available on this day');
+	}
+	if (type === ReservationType.autonomousPlatformCBS && !isAutoPlatformCbsAvailableOnThisDate(settings, date)) {
+		throw new ValidationError('Autonomous on Platform+CBS is not available on this day');
+	}
+}
+
 async function throwIfSubmissionIsInvalid(settings: SettingsManager, sub: Submission) {
 	if (!settings.getOpenForBusiness(sub.date)) {
 		throw new ValidationError('We are closed on this date; please choose a different date');
@@ -243,12 +252,7 @@ async function throwIfSubmissionIsInvalid(settings: SettingsManager, sub: Submis
 		}
 	}
 
-	if (sub.resType === ReservationType.competitionSetupCBS && !isCbsAvailableOnThisDate(settings, sub.date)) {
-		throw new ValidationError(
-			'Competition setup training is not available on this day'
-		);
-	}
-
+	validateCbsSchedule(settings, sub.resType, sub.date);
 	await throwIfNoSpaceAvailable(settings, sub, allOverlappingRsvs);
 }
 
@@ -372,6 +376,10 @@ async function throwIfUpdateIsInvalid(
 		throw new ValidationError(
 			`The ${sub.category} is not bookable on this date; please choose a different date`
 		);
+	}
+
+	if (sub.date !== orig.date || sub.resType !== orig.resType) {
+		validateCbsSchedule(settings, sub.resType, sub.date);
 	}
 
 	throwIfPastUpdateTime(settings, orig, sub);
