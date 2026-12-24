@@ -715,6 +715,7 @@ export type Database = {
 			setting_name:
 				| 'boats'
 				| 'cancelationCutOffTime'
+				| 'autoPlatformAvailableOnTheseDaysOfTheWeek'
 				| 'autoPlatformCbsAvailableOnTheseDaysOfTheWeek'
 				| 'cbsAvailableOnTheseDaysOfTheWeek'
 				| 'classroomBookable'
@@ -888,6 +889,7 @@ export const Constants = {
 			setting_name: [
 				'boats',
 				'cancelationCutOffTime',
+				'autoPlatformAvailableOnTheseDaysOfTheWeek',
 				'autoPlatformCbsAvailableOnTheseDaysOfTheWeek',
 				'cbsAvailableOnTheseDaysOfTheWeek',
 				'classroomBookable',

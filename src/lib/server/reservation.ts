@@ -30,7 +30,11 @@ import dayjs from 'dayjs';
 import Papa from 'papaparse';
 import { supabaseServiceRole } from './supabase';
 import { pushNotificationService } from './push';
-import { isAutoPlatformCbsAvailableOnThisDate, isCbsAvailableOnThisDate } from '$lib/utils';
+import {
+	isAutoPlatformAvailableOnThisDate,
+	isAutoPlatformCbsAvailableOnThisDate,
+	isCbsAvailableOnThisDate
+} from '$lib/utils';
 
 
 export async function getReservationsCsv() {
@@ -192,9 +196,12 @@ async function getUserOverlappingReservations(settings: SettingsManager, sub: Re
 	return overlapping.filter((rsv) => userIds.includes(rsv.user));
 }
 
-function validateCbsSchedule(settings: SettingsManager, type: string | null | undefined, date: string) {
+function validatePlatformSchedule(settings: SettingsManager, type: string | null | undefined, date: string) {
 	if (type === ReservationType.competitionSetupCBS && !isCbsAvailableOnThisDate(settings, date)) {
 		throw new ValidationError('Competition setup training is not available on this day');
+	}
+	if (type === ReservationType.autonomousPlatform && !isAutoPlatformAvailableOnThisDate(settings, date)) {
+		throw new ValidationError('Autonomous on Platform is not available on this day');
 	}
 	if (type === ReservationType.autonomousPlatformCBS && !isAutoPlatformCbsAvailableOnThisDate(settings, date)) {
 		throw new ValidationError('Autonomous on Platform+CBS is not available on this day');
@@ -252,7 +259,7 @@ async function throwIfSubmissionIsInvalid(settings: SettingsManager, sub: Submis
 		}
 	}
 
-	validateCbsSchedule(settings, sub.resType, sub.date);
+	validatePlatformSchedule(settings, sub.resType, sub.date);
 	await throwIfNoSpaceAvailable(settings, sub, allOverlappingRsvs);
 }
 
@@ -379,7 +386,7 @@ async function throwIfUpdateIsInvalid(
 	}
 
 	if (sub.date !== orig.date || sub.resType !== orig.resType) {
-		validateCbsSchedule(settings, sub.resType, sub.date);
+		validatePlatformSchedule(settings, sub.resType, sub.date);
 	}
 
 	throwIfPastUpdateTime(settings, orig, sub);

@@ -3,6 +3,7 @@
 	import {
 		adminView,
 		buoyDesc,
+		isAutoPlatformAvailableOnThisDate,
 		isAutoPlatformCbsAvailableOnThisDate,
 		isCbsAvailableOnThisDate,
 		isMyReservation,
@@ -64,6 +65,7 @@
 	].includes(resType);
 
 	$: isCbsAvailable = isCbsAvailableOnThisDate($storedSettings, dayStr);
+	$: isPlatformAvailable = isAutoPlatformAvailableOnThisDate($storedSettings, dayStr);
 	$: isPlatformCbsAvailable = isAutoPlatformCbsAvailableOnThisDate($storedSettings, dayStr);
 	$: keepOriginalType = rsv != null && (viewOnly || rsv.date === dayStr);
 	$: isProSafetyAvailable = isProSafetyAvailableOnThisDate($storedSettings, dayStr);
@@ -154,7 +156,9 @@
 			>
 				<option value="course">Course/Coaching</option>
 				<option value="autonomous">Autonomous on Buoy (0-89m)</option>
-				<option value="autonomousPlatform">Autonomous on Platform (0-99m)</option>
+				{#if isPlatformAvailable || (keepOriginalType && rsv?.resType === 'autonomousPlatform')}
+					<option value="autonomousPlatform">Autonomous on Platform (0-99m)</option>
+				{/if}
 				{#if isCbsAvailable || (keepOriginalType && rsv?.resType === 'competitionSetupCBS')}
 					<option value="competitionSetupCBS">Competition-Setup Training (0-130m)</option>
 				{/if}
