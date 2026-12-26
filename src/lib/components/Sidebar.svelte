@@ -280,6 +280,7 @@
 							href="/admin/reservations"
 							on:click={toggleSide}
 						/>
+						<SidebarItem label="Buoys" {spanClass} href="/admin/buoys" on:click={toggleSide} />
 						<SidebarItem
 							label="Send Notification"
 							{spanClass}
