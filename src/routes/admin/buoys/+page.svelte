@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { dayjs } from '$lib/datetimeUtils';
@@ -25,18 +26,26 @@
 	let busy = false;
 	let message = '';
 	let confirmCount = 0;
-	let query = '';
-	let status = '';
+	let status = 'true';
+	// Keep the editor and empty state aligned with the visible table columns.
+	let compact = false;
+	$: columnCount = compact ? 3 : 3 + equipment.length;
+	onMount(() => {
+		const mobile = window.matchMedia('(max-width: 760px)');
+		const sync = () => (compact = mobile.matches);
+		sync();
+		mobile.addEventListener('change', sync);
+		return () => mobile.removeEventListener('change', sync);
+	});
 	const emptyFilters = { pulley: '', extraBottomWeight: '', bottomPlate: '', largeBuoy: '' };
 	let filters = { ...emptyFilters };
-	let order = 'name';
+	let order = 'asc';
 	let showFilters = false;
 	$: active = data.buoys.filter((b) => b.isActive).length;
 	$: filterCount = Object.values(filters).filter(Boolean).length;
 	$: rows = data.buoys
 		.filter(
 			(b) =>
-				b.name.toLowerCase().includes(query.trim().toLowerCase()) &&
 				(!status || String(b.isActive) === status) &&
 				equipment.every(([key]) => !filters[key] || filters[key] === String(b[key]))
 		)
@@ -92,12 +101,6 @@
 	</header>
 	<fieldset disabled={!!draft}>
 		<div class="tools">
-			<input
-				type="search"
-				placeholder="Search buoys…"
-				aria-label="Search buoys"
-				bind:value={query}
-			/>
 			<select aria-label="Status" bind:value={status}>
 				<option value="">All statuses</option><option value="true">Active</option><option
 					value="false">Inactive</option
@@ -128,13 +131,13 @@
 				{/each}
 			</div>
 		{/if}
-		{#if query || status || filterCount}
+		{#if status || filterCount}
 			<p>
 				{rows.length} matching ·
 				<button
 					class="clear"
 					on:click={() => {
-						query = status = '';
+						status = '';
 						filters = { ...emptyFilters };
 					}}>Clear filters</button
 				>
@@ -145,7 +148,7 @@
 		<thead
 			><tr>
 				<th>Buoy</th><th>Max Depth</th>
-				{#each equipment as [key, label]}<th class="gear">{label}</th>{/each}
+				{#if !compact}{#each equipment as item}<th class="gear">{item[1]}</th>{/each}{/if}
 				<th>Status</th>
 			</tr></thead
 		>
@@ -167,15 +170,15 @@
 							{#if protectedBuoy(b)}<small>Read only</small>{/if}
 						</td>
 						<td>{b.maxDepth === null ? '—' : b.maxDepth + ' m'}</td>
-						{#each equipment as [key, label]}
-							<td class="gear" title={label}>{b[key] === null ? 'N/A' : b[key] ? '✓' : '—'}</td>
-						{/each}
+						{#if !compact}{#each equipment as [key, label]}
+								<td class="gear" title={label}>{b[key] === null ? 'N/A' : b[key] ? '✓' : '—'}</td>
+							{/each}{/if}
 						<td><span class:active={b.isActive}>● {b.isActive ? 'Active' : 'Inactive'}</span></td>
 					</tr>
 				{/if}
 				{#if draft && draft.id === b.id}
 					<tr class="details-row"
-						><td colspan="7">
+						><td colspan={columnCount}>
 							<form class="editor-panel" method="POST" use:enhance={save} on:input={resetFeedback}>
 								<input type="hidden" name="id" value={draft.id} />
 								<input type="hidden" name="updatedAt" value={draft.updatedAt} />
@@ -232,7 +235,9 @@
 								{#if b.id}<p>
 										Created {dayjs(b.createdAt).tz('Asia/Manila').format('YYYY-MM-DD')} · Updated {dayjs(
 											b.updatedAt
-										).tz('Asia/Manila').format('YYYY-MM-DD HH:mm')} PHT
+										)
+											.tz('Asia/Manila')
+											.format('YYYY-MM-DD HH:mm')} PHT
 									</p>{/if}
 								{#if message}<p role="alert">{message}</p>{/if}
 								<div class="control-strip">
@@ -260,7 +265,7 @@
 					>
 				{/if}
 			{:else}
-				<tr><td colspan="7">No matching buoys.</td></tr>
+				<tr><td colspan={columnCount}>No matching buoys.</td></tr>
 			{/each}
 		</tbody>
 	</table>
@@ -295,9 +300,6 @@
 		min-height: 42px;
 		flex: 1 1 9rem;
 		min-width: 0;
-	}
-	.tools input {
-		flex-grow: 2;
 	}
 	.filter {
 		border: 1px solid var(--border-default);
@@ -389,8 +391,12 @@
 		flex-wrap: wrap;
 	}
 	@media (max-width: 760px) {
-		.gear {
-			display: none;
+		.main-row td:last-child {
+			white-space: nowrap;
+		}
+		.name {
+			max-width: 100%;
+			overflow-wrap: anywhere;
 		}
 		.editor-panel {
 			padding: 0.8rem;
