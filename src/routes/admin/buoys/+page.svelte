@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
-	import { PanglaoDayJs } from '$lib/datetimeUtils';
+	import { dayjs } from '$lib/datetimeUtils';
 	import type { Tables } from '$lib/supabase.types';
 	type Buoy = Tables<'Buoys'>;
 	import type { PageData } from './$types';
@@ -230,9 +230,9 @@
 									</fieldset>
 								{/if}
 								{#if b.id}<p>
-										Created {PanglaoDayJs(b.createdAt).format('YYYY-MM-DD')} · Updated {PanglaoDayJs(
+										Created {dayjs(b.createdAt).tz('Asia/Manila').format('YYYY-MM-DD')} · Updated {dayjs(
 											b.updatedAt
-										).format('YYYY-MM-DD HH:mm')} PHT
+										).tz('Asia/Manila').format('YYYY-MM-DD HH:mm')} PHT
 									</p>{/if}
 								{#if message}<p role="alert">{message}</p>{/if}
 								<div class="control-strip">
