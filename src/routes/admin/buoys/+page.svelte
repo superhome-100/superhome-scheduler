@@ -90,7 +90,7 @@
 	};
 </script>
 
-<svelte:head><title>Buoys · SuperHOME Scheduler</title></svelte:head>
+<svelte:head><title>SuperHOME Scheduler</title></svelte:head>
 <div class="admin-view">
 	<header>
 		<div>
