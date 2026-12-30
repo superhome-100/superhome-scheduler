@@ -553,41 +553,38 @@
 		justify-content: center;
 		width: 100vw;
 		height: 100dvh;
-		background: rgba(0, 0, 0, 0.66);
+		background: rgba(17, 33, 47, .34);
 	}
 
 	.wrap {
 		position: relative;
-		margin: 2rem;
+		margin: min(2rem, 2vw);
 		max-height: 100%;
 	}
 
 	.window {
 		position: relative;
-		width: 40rem;
+		width: 48rem;
 		max-width: 100%;
 		max-height: 100%;
 		margin: auto;
-		color: black;
-		border-radius: 0.5rem;
-		background: white;
-	}
-
-	@media (prefers-color-scheme: dark) {
-		.window {
-			background: rgb(24, 24, 20);
-			border-style: solid;
-			border-width: thin;
-			border-color: rgba(146 64 14, 0.95);
-		}
+		color: var(--mist-ink);
+		border-radius: 18px;
+		background: var(--mist-card);
+		box-shadow: 0 24px 80px #0b21352e;
 	}
 
 	.content {
 		position: relative;
-		max-height: calc(100dvh - 4rem);
-		overflow: scroll;
+		max-height: calc(100dvh - min(4rem, 4vw));
+		padding: 22px;
+		overflow: auto;
+		overscroll-behavior: contain;
 	}
-
+	@media(max-width:620px) {
+		.content {padding: 15px 12px max(16px,env(safe-area-inset-bottom))}
+		.window {border-radius:14px}
+	}
 	.close {
 		display: block;
 		box-sizing: border-box;
@@ -602,8 +599,7 @@
 		border: 0;
 		color: black;
 		border-radius: 1.5rem;
-		background: white;
-		box-shadow: 0 0 0 1px black;
+		background: var(--mist-soft);
 		transition: transform 0.2s cubic-bezier(0.25, 0.1, 0.25, 1),
 			background 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
 		-webkit-appearance: none;
@@ -618,7 +614,7 @@
 		top: 50%;
 		width: 1rem;
 		height: 1px;
-		background: black;
+		background: var(--mist-sub);
 		transform-origin: center;
 		transition: height 0.2s cubic-bezier(0.25, 0.1, 0.25, 1),
 			background 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
@@ -639,7 +635,7 @@
 	}
 
 	.close:hover {
-		background: black;
+		background: var(--mist-sub);
 	}
 
 	.close:hover:before,
@@ -649,8 +645,8 @@
 	}
 
 	.close:focus {
-		border-color: #3399ff;
-		box-shadow: 0 0 0 2px #3399ff;
+		border-color: var(--mist-link);
+		box-shadow: 0 0 0 2px var(--mist-link);
 	}
 
 	.close:active {

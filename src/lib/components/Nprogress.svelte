@@ -66,7 +66,7 @@
 <style>
 	progress {
 		--bar-color: rgba(255, 255, 255, 0.3);
-		--val-color: skyblue;
+		--val-color: var(--mist-primary);
 		position: fixed;
 		top: 0;
 		z-index: 99999;

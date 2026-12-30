@@ -116,24 +116,24 @@
 <svelte:window on:keydown={handleKeypress} />
 
 {#if $storedUser}
-	<div class="[&>*]:mx-auto flex items-center justify-between">
-		<div class="dropdown h-8 mb-4">
+	<div class="calendar-tools">
+		<div class="dropdown">
 			<label tabindex="0" class="border border-gray-200 dark:border-gray-700 btn btn-fsh-dropdown"
-				>{category}</label
+				>{category === "openwater" ? "Open Water" : category}</label
 			>
 			<ul tabindex="0" class="dropdown-content menu p-0 shadow bg-base-100 rounded-box w-fit">
 				{#each ['pool', 'openwater', 'classroom'] as cat}
 					{#if cat !== category}
 						<li>
 							<a class="text-xl active:bg-gray-300" href="/multi-day/{cat}/{getYYYYMM(day)}">
-								{cat}
+								{cat === 'openwater' ? 'Open Water' : cat}
 							</a>
 						</li>
 					{/if}
 				{/each}
 			</ul>
 		</div>
-		<div class="inline-flex items-center justify-between">
+		<div class="date-step">
 			<span on:click={prevMonth} on:keypress={prevMonth} class="cursor-pointer">
 				<Chevron direction="left" svgClass="h-6 w-6" />
 			</span>

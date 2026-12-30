@@ -25,7 +25,6 @@
 	};
 </script>
 
-<!-- svelte-ignore a11y-no-static-element-interactions -->
-<div on:click={showDialog} on:keypress={showDialog}>
-	<ReservationButton />
-</div>
+<button type="button" class="new-booking" aria-label="New Reservation" on:click={showDialog}>
+	<ReservationButton /><span>New Reservation</span>
+</button>

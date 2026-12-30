@@ -24,7 +24,9 @@
 </script>
 
 <!-- Login Section -->
-<div class="flex flex-col text-black w-full gap-2">
+<div class="entry-panel">
+	<img alt="SuperHOME" src="/android-chrome-192x192.png" width="70" height="70" />
+	<h1>SuperHOME Scheduler</h1>
 	{#if errorMessage}
 		<div class="alert alert-error text-sm" role="alert" aria-live="polite">
 			<svg
@@ -47,7 +49,7 @@
 	<!-- Google Login Button -->
 	<button
 		type="button"
-		class="btn bg-blue-500 text-black border-[#e5e5e5] w-full h-72 text-base font-medium gap-3"
+		class="mist-primary w-full gap-3"
 		on:click={handleGoogleLogin}
 		disabled={false}
 		aria-label="Sign in with Google"
@@ -67,7 +69,7 @@
 				<path fill="#ea4335" d="m153 219c22-69 116-109 179-50l55-54c-78-75-230-72-297 55" />
 			</g>
 		</svg>
-		Login with Google
+		Sign in with Google
 	</button>
 
 	{#if false}

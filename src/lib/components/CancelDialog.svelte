@@ -25,6 +25,6 @@
 	};
 </script>
 
-<button on:click={showCancel} class="p-1 bg-white/50 rounded-[50%]">
+<button on:click={showCancel} class="cancel-rsv" aria-label="Cancel reservation">
 	<TrashIcon />
 </button>

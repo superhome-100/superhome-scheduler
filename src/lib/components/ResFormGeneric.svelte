@@ -12,6 +12,8 @@
 	import { minValidDateStr, maxValidDateStr } from '$lib/reservationTimes';
 	import { adminView, displayStatus, isMyReservation, isOpenForBooking } from '$lib/utils';
 	import BuddyMatch from '$lib/components/BuddyMatch.svelte';
+	import { getContext } from 'svelte';
+	const { close } = getContext<{ close: () => void }>('simple-modal');
 	import PlusIcon from '$lib/components/PlusIcon.svelte';
 	import DeleteIcon from '$lib/components/DeleteIcon.svelte';
 	import ExclamationCircle from '$lib/components/ExclamationCircle.svelte';
@@ -186,11 +188,11 @@
 <svelte:window on:keydown={navigateList} />
 
 <div class="row w-full">
-	<ul class="flex flex-col w-full px-8">
+	<ul class="booking-fields">
 		{#if viewOnly}
 			<InputLabel forInput="formStatus" label="Status">
 				<input type="hidden" name="status" value={status} />
-				<div class="p-1 bg-gray-600 w-full rounded-md bg-status-{rsv?.status}">
+				<div class="status-label bg-status-{rsv?.status}">
 					{displayStatus(rsv?.status).toUpperCase()}
 				</div>
 			</InputLabel>
@@ -208,6 +210,7 @@
 				{disabled}
 			/>
 		</InputLabel>
+		<slot name="sessionTime" />
 		<InputLabel forInput="formCategory" label="Category">
 			<input type="hidden" name="category" value={category} />
 			<select
@@ -272,13 +275,12 @@
 					</ul>
 					{#if !viewOnly}
 						<button
-							class="flex dark:text-white w-full max-w-[80px]"
+							class="add-buddy"
 							type="button"
 							on:click={addBuddyField}
 							disabled={disabled || buddyFields.length == maxBuddies}
 						>
-							ADD
-							<PlusIcon svgClass="h-6 w-6" />
+							<PlusIcon svgClass="h-5 w-5" /> Add Buddy
 						</button>
 					{/if}
 				</div>
@@ -288,6 +290,7 @@
 			<InputLabel forInput="formComments" label="Comment">
 				<textarea
 					id="formComments"
+					placeholder="Add a comment…"
 					name="comments"
 					class="w-full mb-4"
 					bind:value={comments}
@@ -298,42 +301,37 @@
 		{/if}
 	</ul>
 </div>
-<div class="row w-full">
-	<div class="column w-full">
-		<slot name="categoryOptionals" />
-	</div>
-</div>
+<slot name="categoryOptionals" />
 
 <input type="hidden" name="numBuddies" value={buddyFields.length} />
 
-<div class="row w-full">
-	<div class="column w-full">
-		{#if error}
-			<div
-				class="my-2 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative w-fit left-1/2 -translate-x-2/4"
-				role="alert"
-			>
-				<span class="block sm:inline"><ExclamationCircle />{error}</span>
-			</div>
-		{/if}
-		<div class="text-right p-2">
-			{#if isOpen}
-				<button
-					type="submit"
-					class="bg-gray-100 disabled:text-gray-400 px-3 py-1"
-					tabindex="6"
-					disabled={!$canSubmit || extendDisabled}
-					hidden={viewOnly}
-				>
-					{#if rsv}
-						Update
-					{:else}
-						Submit
-					{/if}
-				</button>
-			{:else}
-				🔒 Closed
-			{/if}
+<div class:request-footer={!viewOnly && !rsv}>
+	{#if error}
+		<div
+			class="my-2 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative w-fit left-1/2 -translate-x-2/4"
+			role="alert"
+		>
+			<span class="block sm:inline"><ExclamationCircle />{error}</span>
 		</div>
+	{/if}
+	<div class="form-actions">
+		{#if !viewOnly && !rsv}<button type="button" on:click={() => close()}>Cancel</button>{/if}
+		{#if isOpen}
+			<button
+				type="submit"
+				class="mist-primary"
+				tabindex="6"
+				disabled={!$canSubmit || extendDisabled}
+				hidden={viewOnly}
+			>
+				{#if rsv}
+					Update
+				{:else}
+					Submit Request
+				{/if}
+			</button>
+		{:else}
+			🔒 Closed
+		{/if}
 	</div>
 </div>

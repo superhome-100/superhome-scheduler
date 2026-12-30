@@ -69,7 +69,7 @@ export const displayTag = (rsv: ReservationEx, admin: boolean): string => {
 
 export const badgeColor = (rsvs: Reservation[]): string => {
 	const approved = rsvs.reduce((sts, rsv) => sts && rsv.status === 'confirmed', true);
-	return approved ? 'bg-[#00FF00]' : 'bg-[#FFFF00]';
+	return approved ? 'bg-[#4a9377]' : 'bg-[#c39440]';
 };
 
 export function getDaySchedule(

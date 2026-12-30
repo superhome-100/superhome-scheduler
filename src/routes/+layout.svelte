@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../app.postcss';
+	import '../mist.css';
 	import { goto } from '$app/navigation';
 	import { Toaster } from 'svelte-french-toast';
 	import { onDestroy, onMount } from 'svelte';
@@ -122,8 +123,8 @@
 			top: 0;
 			left: 0;
 			width: 100%;
-			height: 10px; /* Thin line */
-			background-color: #ff3e00; /* High-visibility warning color */
+			height: 3px; /* Thin line */
+			background-color: #d08b44; /* High-visibility warning color */
 			z-index: 9999;
 			text-indent: -9999px; /* Hides text while remaining accessible to screen readers */
 			pointer-events: none; /* Prevents interference with UI interactions */
@@ -131,7 +132,7 @@
 
 		/* Optional: Adjust global padding if the line needs to be thicker/visible text */
 		:global(body) {
-			margin-top: 4px;
+			margin-top: 0;
 		}
 	</style>
 	<div class="staging-banner" role="alert" />
@@ -143,7 +144,7 @@
 		<Sidebar />
 
 		<div id="app" class="flex px-1 mx-auto w-full h-full">
-			<main class="lg:ml-72 w-full mx-auto">
+			<main class:with-sidebar={!!$storedUser}>
 				{#if $isLoading}
 					<LoadingBar />
 				{/if}

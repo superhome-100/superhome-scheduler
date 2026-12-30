@@ -9,9 +9,7 @@
 </script>
 
 <button
-	class="bg-transparent border-none outline-none m-0 text-lg {$selectedTab === tab
-		? 'text:black dark:text-white'
-		: 'text-gray-500'}"
+	class="tab-choice" aria-pressed={$selectedTab === tab}
 	on:click={() => selectTab(tab)}
 >
 	<slot />
