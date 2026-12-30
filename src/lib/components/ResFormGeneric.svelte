@@ -210,6 +210,7 @@
 				{disabled}
 			/>
 		</InputLabel>
+		<slot name="sessionTime" />
 		<InputLabel forInput="formCategory" label="Category">
 			<input type="hidden" name="category" value={category} />
 			<select

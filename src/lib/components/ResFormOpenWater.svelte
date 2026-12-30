@@ -128,7 +128,7 @@
 	{rsv}
 	extendDisabled={((isAmFull && owTime === 'AM') || (isPmFull && owTime === 'PM')) && !rsv}
 >
-	<svelte:fragment slot="inputExtension">
+	<svelte:fragment slot="sessionTime">
 		<InputLabel label="Time" forInput="formOwTime">
 			<div>
 				<div class="time-picker" role="group" aria-label="Time">
@@ -155,7 +155,8 @@
 				{/if}
 			</div>
 		</InputLabel>
-
+	</svelte:fragment>
+	<svelte:fragment slot="inputExtension">
 		<InputLabel label="Type" forInput="formResType">
 			<select
 				id="formResType"
