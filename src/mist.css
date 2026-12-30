@@ -915,13 +915,24 @@ body input:is([type='checkbox'], [type='radio']):not([role='switch']) {
 	background-position: right 2px center;
 	font-size: 13px;
 }
-.ow-card .my-dive {
-	padding: 3px 8px;
-	background: color-mix(in srgb, var(--mist-ok) 12%, var(--mist-card));
-	border-left: 3px solid var(--mist-ok);
+.ow-card > .my-dive,
+.hour-grid .my-dive {
+	background: #c6e9d5;
+	color: #145c3a;
+	font-weight: 700;
+}
+.ow-card > .my-dive,
+.hour-grid .my-dive-edge {
+	box-shadow: inset 4px 0 #145c3a;
+}
+.ow-card > .my-dive {
 	border-radius: 6px;
-	color: var(--mist-ok);
-	font-weight: 650;
+}
+.hour-grid span.my-dive {
+	border-radius: 3px;
+}
+.hour-grid .my-dive-edge:not(.my-dive) {
+	box-shadow: inset 4px 0 #c6e9d5;
 }
 .ow-card .ow-note {
 	color: var(--mist-sub);

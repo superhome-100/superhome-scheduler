@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { startTimesHHMM, endTimesHHMM } from '$lib/reservationTimes';
 	import { viewMode } from '$lib/stores';
-	import { storedDayReservations, storedSettings, storedUsers } from '$lib/client/stores';
+	import { storedDayReservations, storedSettings, storedUser, storedUsers } from '$lib/client/stores';
 	import { datetimeToLocalDateStr, timeStrToMin } from '$lib/datetimeUtils';
 	import { getContext } from 'svelte';
 	import RsvTabs from '$lib/components/RsvTabs.svelte';
 	import { badgeColor, getDaySchedule, isOpenForBooking } from '$lib/utils';
-	import { type ReservationEx } from '$types';
+	import type { Reservation, ReservationEx } from '$types';
 	import type { SettingsManager } from '$lib/settings';
 
 	export let resInfo;
@@ -54,28 +54,31 @@
 		return hrs;
 	};
 
-	const formatTag = (rsvs: ReservationEx[], nSlots, width, slotWidthPx) => {
-		let tag = '';
-		if (rsvs[0].resType === 'course') {
-			let nickname = rsvs[0].user_json?.nickname ?? $storedUsers[rsvs[0].user].nickname;
-			tag = nickname + ' +' + rsvs[0].numStudents;
-		} else {
-			for (let i = 0; i < rsvs.length; i++) {
-				let nickname = rsvs[i].user_json?.nickname ?? $storedUsers[rsvs[i].user].nickname;
-				tag += nickname;
-				if (i < rsvs.length - 1) {
-					tag += ' and ';
-				}
-			}
-		}
-		let lines = [];
+	const formatTag = (
+		rsvs: (Reservation & Partial<Pick<ReservationEx, 'user_json'>>)[],
+		nSlots: number,
+		width: number,
+		slotWidthPx: number,
+		mine: number
+	) => {
+		const course = rsvs[0].resType === 'course';
+		const names = (course ? [rsvs[0]] : rsvs).map(
+			(r) => r.user_json?.nickname ?? $storedUsers[r.user].nickname
+		);
+		// Put my name first in shared labels so it stays visible in short time slots.
+		if (!course && mine > 0) names.unshift(...names.splice(mine, 1));
+		const myLength = mine >= 0 && names.length > 1 ? names[0].length : 0;
+		const tag = course ? names[0] + ' +' + rsvs[0].numStudents : names.join(' and ');
+		const lines = [];
 		let start = 0;
 		for (let i = 0; i < nSlots; i++) {
-			let pxPerChar = (i == 0 ? 12 : 11) - 2 * width;
-			let maxChar = Math.floor((width * slotWidthPx) / pxPerChar);
+			const pxPerChar = Math.max(1, (i === 0 ? 12 : 11) - 2 * width);
+			const maxChar = Math.floor((width * slotWidthPx) / pxPerChar);
 			if (start < tag.length) {
 				let nChar = Math.min(tag.length - start, maxChar);
-				lines.push(tag.substr(start, nChar));
+				const text = tag.slice(start, start + nChar);
+				const split = Math.max(0, myLength - start);
+				lines.push({ mine: text.slice(0, split), rest: text.slice(split) });
 				start += nChar;
 			}
 		}
@@ -122,7 +125,10 @@
 					<div style="height: 0.5rem" />
 					{#each assignment.schedule[i] as blk}
 						{#if blk.blkType === 'rsv'}
+							{@const mine = blk.data.findIndex((r) => r.user === $storedUser?.id)}
 							<div
+								class:my-dive={mine >= 0 && blk.data.length === 1}
+								class:my-dive-edge={mine >= 0 && ['single', 'start'].includes(blk.styleType)}
 								class="rsv {category} bg-fixed {spaceStyling(
 									blk.styleType
 								)} mb-1 text-sm cursor-pointer hover:font-semibold"
@@ -134,8 +140,8 @@
 										<span class="rsv-indicator {badgeColor(blk.data)}" />
 									{/if}
 									{#if ['single', 'start'].includes(blk.styleType)}
-										{#each formatTag(blk.data, blk.nSlots, blk.width, slotWidthPx) as line}
-											<div>{line}</div>
+										{#each formatTag(blk.data, blk.nSlots, blk.width, slotWidthPx, mine) as line}
+											<div>{#if line.mine}<span class="my-dive">{line.mine}</span>{/if}{line.rest}</div>
 										{/each}
 									{/if}
 								</div>

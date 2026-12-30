@@ -129,33 +129,42 @@ function readableWithSubscriptionToCoreAndParam<T extends object, P>(
     let paramJsn: string | undefined = undefined;
     const isLoading = writable<boolean>(false);
     const value = readable<T>(defaultValue, (set) => {
+        let active = true;
+        let latestRequest = 0;
         const safeCb = async (trigger: 'init' | 'param' | 'core' | 'supa') => {
+            if (!active) return;
+            // Cache hits and same-day refreshes must also supersede pending requests.
+            const request = ++latestRequest;
+            const isCurrent = () => active && request === latestRequest;
             if (coreParam?.user && param !== undefined) {
                 const cacheVal = cache.get(paramJsn!);
                 if (cacheVal !== undefined) {
                     console.debug('store.refresh.from-cache', trigger, variableName, param);
+                    isLoading.set(false);
                     set(cacheVal);
                 } else {
                     await progressTracker.track(async (cp, p, pJ, trigger) => {
                         try {
                             console.debug('store.refresh', trigger, variableName, param);
                             isLoading.set(true);
-                            const valueP = cb(cp, p);
-                            // why only for 'param': because this means that the current value is not relate to the param
-                            // other cases we can show the previous value until we have something new to show
-                            if (setDefaultWhenLoading === true && trigger === 'param') {
+                            // Only a live refresh is guaranteed to keep the same user and date.
+                            if (setDefaultWhenLoading && trigger !== 'supa') {
                                 set(defaultValue);
                             }
-                            const value = await valueP;
+                            const value = await cb(cp, p);
+                            if (!isCurrent()) return;
                             cache.set(pJ, value);
-                            // console.debug('store.refreshed', trigger, variableName, param);
                             set(value);
-                            isLoading.set(false);
                         } catch (e) {
                             console.error('subscribeToCoreAndParam', trigger, variableName, e, param);
+                        } finally {
+                            if (isCurrent()) isLoading.set(false);
                         }
                     }, coreParam, param, paramJsn!, trigger);
                 }
+            } else {
+                isLoading.set(false);
+                set(defaultValue);
             }
         };
         let isInit = true;
@@ -177,6 +186,7 @@ function readableWithSubscriptionToCoreAndParam<T extends object, P>(
             }
         });
         const unsubSupa = supabase_es.subscribe(() => {
+            if (!active) return;
             cache.clear();
             if (!isInit)
                 safeCb('supa')
@@ -184,10 +194,11 @@ function readableWithSubscriptionToCoreAndParam<T extends object, P>(
         safeCb('init');
         isInit = false;
         return () => {
-            // console.debug("store.unsub", variableName);
+            active = false;
             unsubCs();
             unsubP();
             unsubSupa();
+            isLoading.set(false);
         }
     });
     return { isLoading, value };

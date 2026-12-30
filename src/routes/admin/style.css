@@ -118,6 +118,31 @@
 	color: var(--text-label);
 	font-weight: 550;
 }
+.admin-view input[role='switch'] {
+	appearance: none;
+	background: var(--border-default);
+	width: 2.3rem;
+	height: 1.15rem;
+	border: none;
+	border-radius: 1rem;
+	padding: 2px;
+	margin: 0;
+	cursor: pointer;
+}
+.admin-view input[role='switch']:checked {
+	background: var(--accent-green);
+}
+.admin-view input[role='switch']::before {
+	display: block;
+	content: '';
+	background: white;
+	width: 0.9rem;
+	height: 0.9rem;
+	border-radius: 50%;
+}
+.admin-view input[role='switch']:checked::before {
+	margin-left: auto;
+}
 .admin-view input:not([type='checkbox'], [type='radio']),
 .admin-view textarea,
 .admin-view select {
