@@ -91,7 +91,6 @@
 	};
 </script>
 
-<svelte:head><title>SuperHOME Scheduler</title></svelte:head>
 <div class="admin-view">
 	<header>
 		<div>
