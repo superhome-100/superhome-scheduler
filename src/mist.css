@@ -607,6 +607,14 @@ body input:is([type='checkbox'], [type='radio']):not([role='switch']) {
 		border-radius: 12px;
 		padding: 0 10px;
 	}
+	/* Group the start and end times together on Pool and Classroom forms. */
+	.booking-fields:has(> [data-field='formStart']) {
+		reading-flow: grid-rows;
+	}
+	.booking-fields:has(> [data-field='formStart'])
+		> :is([data-field='formStatus'], [data-field='formDate'], [data-field='formCategory']) {
+		order: -1;
+	}
 	.booking-fields .booking-field {
 		display: flex;
 		gap: 6px;
