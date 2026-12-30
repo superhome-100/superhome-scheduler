@@ -196,7 +196,9 @@
 	<NavBrand href="/" class="brand-nav">
 		<div class="flex self-center whitespace-nowrap xs:text-xl font-semibold dark:text-white">
 			{#if PUBLIC_STAGE === 'production'}
-				<img src="/android-chrome-192x192.png" alt="" width="32" height="32" />SuperHOME Scheduler
+				<img src="/android-chrome-192x192.png" alt="" width="32" height="32" /><span
+					>SuperHOME Scheduler</span
+				>
 			{:else}
 				<img src="/android-chrome-192x192.png" alt="" width="32" height="32" />
 				<span>SuperHOME</span><span class="stage-tag">{PUBLIC_STAGE} v{__APP_VERSION__}</span>
@@ -237,8 +239,10 @@
 	divClass="overflow-y-auto z-50 p-4 bg-white dark:bg-[#252515]"
 >
 	<div class="sidebar-brand">
-		<img src="/android-chrome-192x192.png" alt="" width="52" height="52" />
-		<div>SuperHOME<small>Scheduler</small></div>
+		<a href="/" on:click={toggleSide} class="flex items-center gap-2.5">
+			<img src="/android-chrome-192x192.png" alt="" width="52" height="52" />
+			<span>SuperHOME<small>Scheduler</small></span></a
+		>
 		<CloseButton on:click={() => (drawerHidden = true)} class="mb-4 dark:text-white lg:hidden" />
 	</div>
 	<Sidebar {activeUrl} activeClass="nav-current" asideClass="w-full">

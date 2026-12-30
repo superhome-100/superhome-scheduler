@@ -66,5 +66,6 @@
 	.closed-day {
 		background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><text y='24' font-size='24'>🔒</text></svg>");
 		background-repeat: no-repeat;
+		background-position: center 32px;
 	}
 </style>

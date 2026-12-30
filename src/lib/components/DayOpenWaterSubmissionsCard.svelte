@@ -33,7 +33,7 @@
 
 	const curUserStyling = (rsv: TempSubmission) => {
 		if (rsv.user === $user?.id) {
-			return 'border border-transparent rounded bg-lime-300 text-black';
+			return 'my-dive';
 		} else {
 			return '';
 		}

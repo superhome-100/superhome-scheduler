@@ -307,7 +307,7 @@
 
 <input type="hidden" name="numBuddies" value={buddyFields.length} />
 
-<div class="row w-full">
+<div class="row w-full" class:request-footer={!viewOnly && !rsv}>
 	<div class="column w-full">
 		{#if error}
 			<div

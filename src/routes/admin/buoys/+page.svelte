@@ -427,7 +427,12 @@
 		.main-row td:last-child {
 			white-space: nowrap;
 		}
+		th:first-child {
+			width: 38%;
+		}
 		.name {
+			font-size: 13px;
+			padding: 5px 4px;
 			max-width: 100%;
 			overflow-wrap: anywhere;
 		}
