@@ -40,8 +40,6 @@
 			: 'https://supabase.com/dashboard/project/' +
 			  new URL(PUBLIC_SUPABASE_URL).host.split('.')[0] +
 			  '/editor';
-	const schedulerDoc =
-		'https://docs.google.com/document/d/1FQ828hDuuPRnQ7QWYMykSv9bT3Lmxi0amLsFyTjnyuM/edit?usp=share_link';
 	const viewModeStorageKey = 'superhome-scheduler.viewMode';
 	const isOpenCalendarMenuStorageKey = 'superhome-scheduler.isOpenCalendarMenu';
 	const isOpenAdminMenuStorageKey = 'superhome-scheduler.isOpenAdminMenu';
@@ -339,7 +337,6 @@
 						</SidebarDropdownWrapper>
 					</SidebarDropdownWrapper>
 				{/if}
-				<SidebarItem label="How to use this app" target="_blank" href={schedulerDoc} />
 				<SidebarItem
 					label="Facilities Guide"
 					target="_blank"
@@ -352,12 +349,9 @@
 					href="https://m.me/j/Abaj0BzT0Q8K85gO/"
 					on:click={toggleSide}
 				/>
-				<SidebarItem
-					label="Privacy Policy"
-					target="_blank"
-					href="https://app.freedivesuperhome.com/privacy"
-					on:click={toggleSide}
-				/>
+				<SidebarItem label="About" href="/about" on:click={toggleSide}>
+					<NavIcon slot="icon" name="about" />
+				</SidebarItem>
 			</SidebarGroup>
 		</SidebarWrapper>
 	</Sidebar>

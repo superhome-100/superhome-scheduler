@@ -70,7 +70,26 @@
 	bind:category
 	{rsv}
 >
+	<svelte:fragment slot="sessionTime">
+		<InputLabel forInput="formStart" label="Start Time">
+			<select id="formStart" class="w-full" {disabled} bind:value={chosenStart} name="startTime">
+				{#each getStartTimes($storedSettings, dayStr, category) as t (t)}
+					<option value={t}>{t}</option>
+				{/each}
+			</select>
+		</InputLabel>
+	</svelte:fragment>
 	<svelte:fragment slot="inputExtension">
+		<InputLabel forInput="formEnd" label="End Time">
+			<select id="formEnd" class="w-full" {disabled} name="endTime" value={chosenEnd}>
+				{#each endTimesHHMM($storedSettings, dayStr, category) as t (t)}
+					{#if validEndTime(chosenStart, t)}
+						<option value={t}>{t}</option>
+					{/if}
+				{/each}
+			</select>
+		</InputLabel>
+
 		{#if adminView($storedUser, viewOnly) && category === 'pool'}
 			<InputLabel forInput="formLane" label="Lane">
 				<!-- admin lane/room assignments are disabled due to the possibility that
@@ -93,24 +112,6 @@
 				</select>
 			</InputLabel>
 		{/if}
-
-		<InputLabel forInput="formStart" label="Start Time">
-			<select id="formStart" class="w-full" {disabled} bind:value={chosenStart} name="startTime">
-				{#each getStartTimes($storedSettings, dayStr, category) as t (t)}
-					<option value={t}>{t}</option>
-				{/each}
-			</select>
-		</InputLabel>
-
-		<InputLabel forInput="formEnd" label="End Time">
-			<select id="formEnd" class="w-full" {disabled} name="endTime" value={chosenEnd}>
-				{#each endTimesHHMM($storedSettings, dayStr, category) as t (t)}
-					{#if validEndTime(chosenStart, t)}
-						<option value={t}>{t}</option>
-					{/if}
-				{/each}
-			</select>
-		</InputLabel>
 
 		<InputLabel forInput="formResType" label="Type">
 			{#if viewOnly || resType != null || resTypeModDisabled(rsv)}
