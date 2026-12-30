@@ -36,7 +36,7 @@
 	let categories = [...CATEGORIES];
 
 	$: reservations = $storedDayReservations.filter(
-		(r) => r.category == ReservationCategory.openwater
+		(r) => r.date === dayStr && r.category === ReservationCategory.openwater
 	);
 
 	$: groupsHaveBeenAssignedBuoy = reservations.every((rsv) => rsv.buoy !== 'auto');
