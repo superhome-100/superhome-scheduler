@@ -32,7 +32,11 @@
 	};
 
 	function description(rsv: Reservation) {
-		if (rsv.resType === 'course') return types.course + ' +' + rsv.numStudents;
+		if (rsv.resType === 'course') {
+			const label =
+				rsv.category === 'openwater' || rsv.category === 'pool' ? 'Coaching Student' : types.course;
+			return label + ' +' + rsv.numStudents;
+		}
 		if (rsv.category === 'openwater' && rsv.resType === 'autonomous') return 'Autonomous on Buoy';
 		return types[rsv.resType] ?? rsv.resType;
 	}

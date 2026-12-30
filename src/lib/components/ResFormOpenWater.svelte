@@ -166,7 +166,7 @@
 				name="resType"
 				class="w-full"
 			>
-				<option value="course">Course/Coaching</option>
+				<option value="course">Coaching Student</option>
 				<option value="autonomous">Autonomous on Buoy (0-89m)</option>
 				{#if isPlatformAvailable || (keepOriginalType && rsv?.resType === 'autonomousPlatform')}
 					<option value="autonomousPlatform">Autonomous on Platform (0-99m)</option>
