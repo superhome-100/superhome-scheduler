@@ -338,17 +338,21 @@
 					</SidebarDropdownWrapper>
 				{/if}
 				<SidebarItem
-					label="Facilities Guide"
+					label="Facility Guidelines"
 					target="_blank"
 					href="https://www.freedivesuperhome.com/facility-guideline"
 					on:click={toggleSide}
-				/>
+				>
+					<NavIcon slot="icon" name="guide" />
+				</SidebarItem>
 				<SidebarItem
 					label="Messenger Group"
 					target="_blank"
 					href="https://m.me/j/Abaj0BzT0Q8K85gO/"
 					on:click={toggleSide}
-				/>
+				>
+					<NavIcon slot="icon" name="chat" />
+				</SidebarItem>
 				<SidebarItem label="About" href="/about" on:click={toggleSide}>
 					<NavIcon slot="icon" name="about" />
 				</SidebarItem>
