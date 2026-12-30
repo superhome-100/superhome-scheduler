@@ -124,9 +124,7 @@
 				name="resType"
 			>
 				<option value="autonomous">Autonomous</option>
-				<option value="course"
-					>{category === 'pool' ? 'Coaching Student' : 'Course/Coaching'}</option
-				>
+				<option value="course">Coaching Student</option>
 			</select>
 			{#if resType != null}
 				<input type="hidden" name="resType" value={resType} />
