@@ -7,7 +7,7 @@
 		storedUsersForAdmin,
 		storedUsersForAdminLoading
 	} from '$lib/client/stores';
-	import { PanglaoDayJs } from '$lib/datetimeUtils';
+	import { dayjs } from '$lib/datetimeUtils';
 	import { Constants, type TablesUpdate } from '$lib/supabase.types';
 	import type { UserWithPriceTemplate } from '$types';
 	import toast from 'svelte-french-toast';
@@ -16,6 +16,14 @@
 	const { supabase } = data;
 
 	let draftUser: (UserWithPriceTemplate & { priceTemplate: string }) | null = null;
+
+	const inPhilippines = (timestamp: string) => dayjs(timestamp).tz('Asia/Manila');
+	const formatTimestamp = (timestamp: string) =>
+		inPhilippines(timestamp).format('YYYY-MM-DD HH:mm [PHT]');
+
+	function setDraftActive(active: boolean) {
+		if (draftUser) draftUser.status = active ? 'active' : 'disabled';
+	}
 
 	function toggleRow(user: UserWithPriceTemplate) {
 		if (draftUser?.id === user.id) {
@@ -132,10 +140,7 @@
 		)
 		.filter((u) => !statusFilter || statusFilter === u.status)
 		.slice(0, limitList)
-		.map((u) => {
-			const uu = { ...u, _createdAt: PanglaoDayJs(u.createdAt) };
-			return uu;
-		});
+		.map((u) => ({ ...u, _createdAt: inPhilippines(u.createdAt) }));
 
 	function handleSearchTermInput(e: Event) {
 		const target = e.target as HTMLInputElement;
@@ -243,7 +248,7 @@
 						>
 						<td
 							>{user._createdAt.format('DD MMM YYYY')}<br />
-							{user._createdAt.format('HH:mm ddd')}</td
+							{user._createdAt.format('HH:mm ddd [PHT]')}</td
 						>
 						<td class="actions-col">
 							<button class={user.status}>
@@ -272,11 +277,16 @@
 
 										<label>
 											Status
-											<select bind:value={draftUser.status} class={draftUser.status}>
-												{#each Constants['public']['Enums']['user_status'] as status (status)}
-													<option value={status}>{status}</option>
-												{/each}
-											</select>
+											<span class="status-switch">
+												<input
+													type="checkbox"
+													role="switch"
+													aria-label="Account active"
+													checked={draftUser.status === 'active'}
+													on:change={(event) => setDraftActive(event.currentTarget.checked)}
+												/>
+												{draftUser.status === 'active' ? 'Active' : 'Disabled'}
+											</span>
 										</label>
 
 										<label>
@@ -288,12 +298,14 @@
 											</select>
 										</label>
 
-										<label
-											>Created At <input type="text" value={draftUser.createdAt} readonly /></label
-										>
-										<label
-											>Updated At <input type="text" value={draftUser.updatedAt} readonly /></label
-										>
+										<label>
+											Created At
+											<input type="text" value={formatTimestamp(draftUser.createdAt)} readonly />
+										</label>
+										<label>
+											Updated At
+											<input type="text" value={formatTimestamp(draftUser.updatedAt)} readonly />
+										</label>
 										<label
 											>Auth Provider <input
 												type="text"
@@ -329,7 +341,17 @@
 </div>
 
 <style>
-
+	.status-switch {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin-top: 5px;
+		min-height: 40px;
+		font-size: 1rem;
+		font-weight: 400;
+		color: var(--text-primary);
+		cursor: pointer;
+	}
 	.active {
 		background: color-mix(in srgb, var(--mist-ok) 10%, var(--mist-card));
 		color: var(--mist-ok);

@@ -31,14 +31,6 @@
 
 	const supabase = page.data.supabase;
 
-	const curUserStyling = (rsv: TempSubmission) => {
-		if (rsv.user === $user?.id) {
-			return 'my-dive';
-		} else {
-			return '';
-		}
-	};
-
 	const adminBuoyUpdate = async (event: SubmitEvent, rsv: TempSubmission) => {
 		const fn = async () => {
 			const formData = new FormData(event.target as HTMLFormElement);
@@ -67,8 +59,8 @@
 	<div class="text-left w-full" on:click={onClick}>
 		<div class="ow-card">
 			{#each _.sortBy(submissions, 'user') as rsv (rsv.id)}
-				<div class="flex items-center w-full px-2">
-					<div class="flex-1 {curUserStyling(rsv)}">
+				<div class="flex items-center w-full px-2" class:my-dive={rsv.user === $user?.id}>
+					<div class="flex-1 min-w-0">
 						{displayTag(rsv, adminView)}
 					</div>
 

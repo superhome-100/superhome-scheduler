@@ -325,35 +325,12 @@
 		color: var(--text-primary);
 		font-weight: 400;
 	}
-	.check input {
+	.check input:not([role='switch']) {
 		margin: 0;
 		accent-color: var(--accent-blue);
 		width: 1.15rem;
 		height: 1.15rem;
 		appearance: auto;
-	}
-	.check input[role='switch'] {
-		appearance: none;
-		background: var(--border-default);
-		width: 2.3rem;
-		border: none;
-		border-radius: 1rem;
-		padding: 2px;
-		cursor: pointer;
-	}
-	.check input[role='switch']:checked {
-		background: var(--accent-green);
-	}
-	.check input[role='switch']::before {
-		display: block;
-		content: '';
-		background: white;
-		width: 0.9rem;
-		height: 0.9rem;
-		border-radius: 50%;
-	}
-	.check input[role='switch']:checked::before {
-		margin-left: auto;
 	}
 	th,
 	td {
