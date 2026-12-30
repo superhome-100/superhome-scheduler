@@ -193,8 +193,8 @@ function simulateBuddyGroup(sub: Submission) {
 		let buddies = [owner.user, ...owner.buddies.filter((thisId) => thisId != id)];
 		simBuds.push({
 			...owner,
-			id: simId--,
-			user: { id },
+			id: (simId--).toString(),
+			user: id,
 			buddies
 		});
 	}

@@ -1,5 +1,5 @@
 import type { Buoys, OWReservation, OWSubmission, Submission } from '$types';
-import { createBuoyGroups } from './createBuoyGroups';
+import { assignedBuoy, createBuoyGroups } from './createBuoyGroups';
 
 function getGroupOpts(grp: OWSubmission[]) {
 	let grpOpts: { [key: string]: boolean | null } = {
@@ -31,15 +31,9 @@ function assignPreAssigned(
 	assignments: { [buoyName: string]: OWReservation[] },
 	assignReasons: { [buoyName: string]: string }
 ) {
-	const getBuoy = (grp: OWReservation[]): string => {
-		return grp.reduce((buoy, rsv) => {
-			return buoy === 'auto' ? rsv.buoy : buoy;
-		}, 'auto');
-	};
-
 	for (let i = grps.length - 1; i >= 0; i--) {
 		const grp = grps[i];
-		const name = getBuoy(grp);
+		const name = assignedBuoy(grp);
 		if (name !== 'auto') {
 			for (let j = buoys.length - 1; j >= 0; j--) {
 				if (buoys[j].name === name) {
@@ -85,7 +79,7 @@ function assignAuto(
 	// sort grps from shallow to deep (will iterate backwards)
 	grps.sort((a, b) => a[0].maxDepth - b[0].maxDepth);
 
-	while (grps.length > 0) {
+	while (grps.length > 0 && buoys.length > 0) {
 		// find the optimal buoy for this group
 		// "optimal" means:
 		//      if at least one remaining buoy has maxDepth >= grpMaxDepth:
@@ -139,11 +133,6 @@ function assignAuto(
 		assignReasons[best.buoy.name!] = "Auto: " + reasonParts.join(', ');
 		grps.splice(grps.length - 1, 1);
 		buoys.splice(best.idx, 1);
-
-		if (buoys.length == 0) {
-			// ran out of buoys
-			break;
-		}
 	}
 }
 
