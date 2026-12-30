@@ -1,4 +1,4 @@
-import type { OWReservation, OWSubmission, Submission } from '$types';
+import type { OWReservation, OWSubmission } from '$types';
 import { ReservationType } from '$types';
 
 const sortBuddies = (grp: OWReservation[]) => {
@@ -11,23 +11,39 @@ function sortBuddyGroups(buddyGrps: OWReservation[][]) {
 	return buddyGrps.map((g) => sortBuddies(g)).sort((a, b) => b[0].maxDepth - a[0].maxDepth);
 }
 
-//group submissions by buddies and/or divers who are pre-assigned to the same buoy
+export const assignedBuoy = (group: OWReservation[]) =>
+	group.find((rsv) => rsv.buoy !== 'auto')?.buoy ?? 'auto';
+
+const isReservedBuoy = (name: string) => name === 'CBS' || name === 'PRO_SAFETY';
+
+// Resolve each Add Buddy booking before merging unrelated manual assignments.
+// Only the grouping key changes. Auto reservations keep their original buoy.
 function createBuddyGroups(rsvs: OWReservation[]) {
-	let remaining = [...rsvs];
-	let grps = [];
-	let isBuddy = (a: Submission, b: Submission) => a.buddies.includes(b.user!) && a.buoy == b.buoy;
-	let sameBuoy = (a: Submission, b: Submission) => a.buoy != 'auto' && a.buoy == b.buoy;
+	const remaining = [...rsvs];
+	// Auto groups are keyed by their booking, fixed groups by the buoy name.
+	const groups = new Map<OWReservation | string, OWReservation[]>();
 	while (remaining.length > 0) {
-		let next = remaining.splice(0, 1)[0];
-		let bg = [next];
+		const next = remaining.shift()!;
+		const booking = [next];
 		for (let i = remaining.length - 1; i >= 0; i--) {
-			if (isBuddy(next, remaining[i]) || sameBuoy(next, remaining[i])) {
-				bg.push(remaining.splice(i, 1)[0]);
+			if (next.buddies.includes(remaining[i].user)) {
+				booking.push(remaining.splice(i, 1)[0]);
 			}
 		}
-		grps.push(bg);
+		const target = assignedBuoy(booking);
+		// Multiple manual destinations are an intentional split. Keep the remaining
+		// Auto buddies together, but don't choose a side for them.
+		const follow =
+			!isReservedBuoy(target) && booking.every((r) => r.buoy === 'auto' || r.buoy === target);
+		for (const rsv of booking) {
+			const name = follow ? target : rsv.buoy;
+			const key = name === 'auto' ? next : name;
+			const group = groups.get(key);
+			if (group) group.push(rsv);
+			else groups.set(key, [rsv]);
+		}
 	}
-	return sortBuddyGroups(grps);
+	return sortBuddyGroups([...groups.values()]);
 }
 
 // helper: try to avoid pairing buddies with maxDepths that differ by 'threshold' meters
@@ -42,10 +58,10 @@ const largeDepthDifference = (
 };
 
 // helper: make sure buoy assignments are consistent before merging two buddy groups
-const buoysMatch = (bgA: Submission[], bgB: Submission[]) => {
-	let buoyA = bgA[0].buoy;
-	let buoyB = bgB[0].buoy;
-	if ([buoyA, buoyB].includes('CBS') || [buoyA, buoyB].includes('PRO_SAFETY')) {
+const buoysMatch = (bgA: OWReservation[], bgB: OWReservation[]) => {
+	const buoyA = assignedBuoy(bgA);
+	const buoyB = assignedBuoy(bgB);
+	if (isReservedBuoy(buoyA) || isReservedBuoy(buoyB)) {
 		return buoyA === buoyB;
 	} else {
 		return buoyA === 'auto' || buoyB === 'auto' || buoyA === buoyB;
@@ -54,6 +70,10 @@ const buoysMatch = (bgA: Submission[], bgB: Submission[]) => {
 
 function createBuoyGroupsFromBuddyGroups(buddyGrps: OWReservation[][], maxDepthDiff: number) {
 	const buoyGrps: OWReservation[][] = [];
+	// Only these individuals can be moved after matching by depth.
+	const movable = new Set(
+		buddyGrps.filter((g) => g.length === 1 && g[0].buoy === 'auto').map((g) => g[0])
+	);
 
 	// first add all rsvs with resType==course or 3+ buddies to their own buoys
 	for (let i = buddyGrps.length - 1; i >= 0; i--) {
@@ -70,7 +90,7 @@ function createBuoyGroupsFromBuddyGroups(buddyGrps: OWReservation[][], maxDepthD
 	const createBuoyGroup = (bgs: OWReservation[][], idxs: number[]) => {
 		const bg = bgs.reduce((acc, g) => acc.concat(g), []);
 		buoyGrps.push(sortBuddies(bg));
-		for (let i of idxs.sort().reverse()) {
+		for (const i of idxs.sort((a, b) => b - a)) {
 			buddyGrps.splice(i, 1);
 		}
 	};
@@ -84,9 +104,7 @@ function createBuoyGroupsFromBuddyGroups(buddyGrps: OWReservation[][], maxDepthD
 			if (curBg.length == 2) {
 				createBuoyGroup([curBg], [0]);
 			} else {
-				// cant have a group with only one diver; find the best existing buoyGroup
-				// to add this diver to
-				forceAddSoloDiver(curBg[0]);
+				placeSoloDiver(curBg[0]);
 			}
 		} else {
 			let candidateBg = buddyGrps[searchIdx];
@@ -98,8 +116,7 @@ function createBuoyGroupsFromBuddyGroups(buddyGrps: OWReservation[][], maxDepthD
 						// buddies with disparate maxDepths
 						createBuoyGroup([curBg], [0]);
 					} else {
-						// curBg.length == 1 and we can't have a buoy with only one diver, so
-						// we must resort to combining buddies with disparate maxDepths
+						// Prefer a compatible group even if the depth difference is large.
 						createBuoyGroup([curBg, candidateBg], [0, searchIdx]);
 					}
 				} else if (n == 2) {
@@ -148,7 +165,10 @@ function createBuoyGroupsFromBuddyGroups(buddyGrps: OWReservation[][], maxDepthD
 				// create group of 2 rather than combine buddies w/ disparate maxDepths
 				createBuoyGroup([curBg, nextBg], [0, nextBgIdx]);
 			} else {
-				if (buoysMatch(curBg, candidateBg)) {
+				if (
+					buoysMatch(curBg, candidateBg) &&
+					(candidateBg.length === 2 || buoysMatch(nextBg, candidateBg))
+				) {
 					if (candidateBg.length == 1) {
 						createBuoyGroup([curBg, nextBg, candidateBg], [0, nextBgIdx, searchIdx]);
 					} else {
@@ -168,52 +188,31 @@ function createBuoyGroupsFromBuddyGroups(buddyGrps: OWReservation[][], maxDepthD
 		}
 	};
 
-	// edge case when there is a solo diver who does not pair up nicely
-	// with any of the existing buoy groups
-	const forceAddSoloDiver = (solo: OWReservation) => {
-		let added = false;
-		//iterate from shallowest to deepest
+	// A booked group takes priority over finding a partner for the last diver.
+	const placeSoloDiver = (solo: OWReservation) => {
+		buddyGrps.shift();
 		for (let i = buoyGrps.length - 1; i >= 0; i--) {
-			let grp = buoyGrps[i];
-			if (buoysMatch(grp, [solo]) && grp[0].resType === ReservationType.autonomous) {
-				if (grp.length == 2) {
-					grp.push(solo);
-				} else {
-					//grp already has at least 3 divers
-					//split off one of the divers and create a new group of 2
-					let idx = grp.length - 1;
-					if (grp.filter((rsv) => rsv.buddies.length == 1).length > 0) {
-						//choose the diver with no buddies
-						idx = grp.reduce((idx, rsv, i) => (rsv.buddies.length == 0 ? i : idx), idx);
-					}
-					let buddy = grp.splice(idx, 1)[0];
-					buoyGrps.push([buddy, solo]);
-				}
-				added = true;
-				break;
+			const grp = buoyGrps[i];
+			if (grp[0].resType !== ReservationType.autonomous || !buoysMatch(grp, [solo])) continue;
+			if (grp.length < 3) {
+				grp.push(solo);
+				sortBuddies(grp);
+				return;
+			}
+			for (let j = grp.length - 1; j >= 0; j--) {
+				const candidate = grp[j];
+				if (!movable.has(candidate)) continue;
+				grp.splice(j, 1);
+				buoyGrps.push(sortBuddies([candidate, solo]));
+				return;
 			}
 		}
-		if (!added) {
-			// none of the existing groups are autonomous; create group of 1
-			buoyGrps.push([solo]);
-		}
-		buddyGrps.splice(0, 1);
+		buoyGrps.push([solo]);
 	};
 
-	// const debugPrint = () => {
-	// 	console.log(
-	// 		'buddyGrps: ' + buddyGrps.map((bg) => bg.reduce((str, rsv) => str + rsv.maxDepth + ' ', ' '))
-	// 	);
-	// 	console.log(
-	// 		'buoyGrps: ' + buoyGrps.map((bg) => bg.reduce((str, rsv) => str + rsv.maxDepth + ' ', ' '))
-	// 	);
-	// };
-
 	while (buddyGrps.length > 0) {
-		//debugPrint();
 		matchOne(buddyGrps[0], 1, maxDepthDiff);
 	}
-	//debugPrint();
 	return buoyGrps;
 }
 
