@@ -3,7 +3,6 @@
 	import ReservationDialog from '$lib/components/ReservationDialog.svelte';
 	import { Tabs, TabList, TabPanel, Tab } from '$lib/tabs';
 	import { storedUser as user } from '$lib/client/stores';
-	import type { UserEx } from '$types';
 	import MyReservationsUpcoming from '$lib/components/MyReservationsUpcoming.svelte';
 	import MyReservationsPassed from '$lib/components/MyReservationsPassed.svelte';
 
@@ -12,38 +11,11 @@
 	let modalOpened = false;
 	const onOpen = () => (modalOpened = true);
 	const onClose = () => (modalOpened = false);
-
-	const getActivationLink = (user: UserEx) => {
-		return window.location.origin + '/admin/users?q=' + encodeURIComponent(user.id);
-	};
-	const openWhatsApp = (user: UserEx) => {
-		const phoneNumber = '639763854480';
-		const message = encodeURIComponent(
-			'Hello, Please activate my account: ' + getActivationLink(user)
-		);
-		const url = `https://wa.me/${phoneNumber}?text=${message}`;
-		window.open(url, '_blank', 'noopener,noreferrer');
-	};
-	const copyToClipboard = (user: UserEx) => {
-		const link = getActivationLink(user);
-		navigator.clipboard.writeText(link);
-	};
 </script>
 
 {#if $user != null}
 	{#if $user.status === 'disabled'}
-		<div class="text-lg font-semibold text-center justify-center">
-			<div>
-				<br />Welcome back. This account is currently disabled.<br />
-				Contact the administrators. <br />
-				Via <button on:click={() => openWhatsApp($user)}> WhatsApp </button><br />
-				Or
-				<button on:click={() => copyToClipboard($user)}> click here </button>
-				to copy an activation link<br />and send it to the administrators.
-			</div>
-		</div>
-		<br />
-		<br />
+		<p class="mb-4">Account not activated. <a class="underline" href="/">Contact SuperHOME</a></p>
 	{/if}
 	<div class="page-heading">
 		<h1>My Reservations</h1>

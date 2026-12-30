@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { storedUser as user } from '$lib/client/stores';
-	import ReservationsPage from '$lib/components/ReservationsPage.svelte';
+	import ActivationWelcome from '$lib/components/ActivationWelcome.svelte';
+	import Spinner from '$lib/components/spinner.svelte';
 	import NavIcon from '$lib/components/NavIcon.svelte';
 	import Chevron from '$lib/components/Chevron.svelte';
 
@@ -15,7 +16,11 @@
 	$: nickname = $user?.nickname?.trim() || $user?.name?.trim();
 </script>
 
-{#if $user && $user.status !== 'disabled'}
+{#if !$user}
+	<Spinner />
+{:else if $user.status === 'disabled'}
+	<ActivationWelcome />
+{:else}
 	<section class="welcome">
 		<h1>
 			Welcome{#if nickname}, <bdi>{nickname}</bdi>{/if}
@@ -33,9 +38,6 @@
 			{/each}
 		</nav>
 	</section>
-{:else}
-	<!-- Preserve the existing sign-in loader and account activation instructions. -->
-	<ReservationsPage />
 {/if}
 
 <style>
