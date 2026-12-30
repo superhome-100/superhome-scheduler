@@ -3,7 +3,7 @@
 	const developers = [
 		{ name: 'Michael Horgen', photo: '/credits/michael-horgen.webp' },
 		{ name: 'Neil Molina', photo: '/credits/neil-molina.webp' },
-		{ name: 'Máté Pék', initials: 'MP' }
+		{ name: 'Máté Pék', photo: '/credits/mate-pek.webp' }
 	];
 </script>
 
@@ -32,11 +32,7 @@
 			{#each developers as developer (developer.name)}
 				<li>
 					<span class="portrait" aria-hidden="true">
-						{#if developer.photo}
-							<img src={developer.photo} alt="" />
-						{:else}
-							{developer.initials}
-						{/if}
+						<img src={developer.photo} alt="" />
 					</span>
 					{developer.name}
 				</li>
@@ -115,11 +111,7 @@
 		height: 96px;
 		overflow: hidden;
 		border-radius: 50%;
-		display: grid;
-		place-items: center;
 		background: var(--mist-tint);
-		color: var(--mist-link);
-		font-size: 30px;
 		box-shadow: 0 0 0 3px var(--mist-card), 0 0 0 4px var(--mist-line);
 	}
 	.portrait img {
@@ -127,8 +119,14 @@
 		height: 100%;
 		object-fit: cover;
 	}
+	.portrait img[src$='michael-horgen.webp'] {
+		transform: scale(1.34) translate(0, 0.6%);
+	}
 	.portrait img[src$='neil-molina.webp'] {
 		transform: scale(1.72) translate(1%, 9%);
+	}
+	.portrait img[src$='mate-pek.webp'] {
+		transform: scale(2.09) translate(1.5%, 15.7%);
 	}
 	@media (max-width: 620px) {
 		header {
@@ -161,7 +159,6 @@
 		.portrait {
 			width: 58px;
 			height: 58px;
-			font-size: 20px;
 		}
 	}
 </style>
