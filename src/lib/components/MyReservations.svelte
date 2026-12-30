@@ -7,6 +7,7 @@
 	import RsvTabs from './RsvTabs.svelte';
 	import type { Reservation, ReservationEx, ReservationPeriod } from '$types';
 	import NavIcon from './NavIcon.svelte';
+	import Chevron from './Chevron.svelte';
 	import { ReservationStatus } from '$types';
 	import dayjs from 'dayjs';
 	import { storedSettings } from '$lib/client/stores';
@@ -60,7 +61,7 @@
 	};
 
 	type ReservationsByMonth = {
-		month?: string;
+		month: string;
 		rsvs: ReservationEx[];
 	};
 
@@ -87,6 +88,17 @@
 
 	$: rsvGroups = groupRsvs(resPeriod, reservations);
 
+	let expandedMonths = new Set<string>();
+
+	function toggleMonth(month: string) {
+		const next = new Set(expandedMonths);
+		if (next.has(month)) next.delete(month);
+		else next.add(month);
+		expandedMonths = next;
+	}
+
+	const amountFormat = new Intl.NumberFormat('en-PH', { maximumFractionDigits: 2 });
+
 	const totalThisMonth = (rsvs: Reservation[]): number => {
 		return rsvs.reduce((acc, rsv) => acc + (rsv.price ?? 0), 0);
 	};
@@ -101,14 +113,29 @@
 	</div>
 {/if}
 {#each rsvGroups as { month, rsvs } (month)}
-	<section class="bookings">
-		<header>
-			<h2>{month}</h2>
-			{#if resPeriod === 'past'}
-				<p class="month-total">Total <strong>₱{totalThisMonth(rsvs)}</strong></p>
-			{/if}
-		</header>
-		{#each rsvs as rsv (rsv.id)}
+	{@const expanded = resPeriod === 'upcoming' || expandedMonths.has(month)}
+	<section class="bookings" class:completed={resPeriod === 'past'}>
+		{#if resPeriod === 'past'}
+			<h2>
+				<button
+					type="button"
+					class="month-toggle"
+					aria-expanded={expanded}
+					on:click={() => toggleMonth(month)}
+				>
+					<span class="arrow" aria-hidden="true"><Chevron direction="right" /></span>
+					<span class="month-name">{month}</span>
+					<span class="month-count">{rsvs.length} {rsvs.length === 1 ? 'booking' : 'bookings'}</span
+					>
+					<span class="month-total"
+						>Total <strong>₱{amountFormat.format(totalThisMonth(rsvs))}</strong></span
+					>
+				</button>
+			</h2>
+		{:else}
+			<header><h2>{month}</h2></header>
+		{/if}
+		{#each expanded ? rsvs : [] as rsv (rsv.id)}
 			<article>
 				<button class="booking" on:click={() => showViewRsv(rsv)}>
 					<time datetime={rsv.date}
@@ -169,7 +196,49 @@
 		font-weight: 600;
 		margin: 0;
 	}
+	.bookings.completed {
+		margin: 12px 0;
+	}
+	.month-toggle {
+		width: 100%;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template-areas: 'arrow month total' 'arrow count total';
+		align-items: center;
+		gap: 2px 10px;
+		padding: 12px 16px;
+		text-align: left;
+		color: var(--mist-ink);
+		background: var(--mist-card);
+		border: 1px solid var(--mist-line);
+		border-radius: 14px;
+		box-shadow: var(--mist-shadow);
+	}
+	.month-toggle:hover,
+	.month-toggle[aria-expanded='true'] {
+		border-color: var(--mist-primary);
+	}
+	.completed h2 + article {
+		margin-top: 12px;
+	}
+	.arrow {
+		grid-area: arrow;
+		color: var(--mist-link);
+	}
+	.month-toggle[aria-expanded='true'] .arrow {
+		transform: rotate(90deg);
+	}
+	.month-name {
+		grid-area: month;
+	}
+	.month-count {
+		grid-area: count;
+		font-size: 14px;
+		font-weight: 450;
+		color: var(--mist-sub);
+	}
 	.month-total {
+		grid-area: total;
 		display: flex;
 		align-items: baseline;
 		gap: 8px;
@@ -185,6 +254,33 @@
 		font-size: 16px;
 		font-weight: 700;
 		color: inherit;
+	}
+	@media (min-width: 600px) {
+		.month-toggle {
+			grid-template-columns: auto 1fr auto 1fr;
+			grid-template-areas: 'arrow month count total';
+			padding-block: 16px;
+		}
+	}
+	@media (max-width: 480px) {
+		.month-toggle {
+			padding: 10px;
+			column-gap: 6px;
+		}
+		.arrow :global(svg) {
+			width: 18px;
+			height: 18px;
+		}
+		.month-count {
+			font-size: 13px;
+		}
+		.month-toggle .month-total {
+			flex-direction: column;
+			align-items: flex-end;
+			font-size: 12px;
+			line-height: 1.3;
+			gap: 0;
+		}
 	}
 	article {
 		display: flex;
@@ -324,7 +420,6 @@
 			font-size: 15px;
 		}
 		.month-total {
-			gap: 5px;
 			padding: 4px 8px;
 		}
 		.booking {
