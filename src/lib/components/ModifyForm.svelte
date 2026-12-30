@@ -130,7 +130,7 @@
 
 {#if hasForm}
 	<div>
-		<div class="form-title">modify reservation</div>
+		<div class="form-title">Modify Reservation</div>
 		<form method="POST" action="/?/modifyReservation" use:enhance={modifyReservation}>
 			<input type="hidden" name="id" value={rsv.id} />
 			{#if rsv.category === 'pool'}

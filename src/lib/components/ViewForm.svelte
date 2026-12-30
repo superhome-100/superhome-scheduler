@@ -58,7 +58,7 @@
 		{/if}
 		<input type="hidden" name="id" value={rsv.id} />
 		{#if adminView($storedUser, true)}
-			<div class="w-full flex px-8 gap-2 items-center justify-between">
+			<div class="approval-actions">
 				<button formaction="/?/adminUpdateRejected" class="bg-status-rejected px-3 py-1 w-1/3"
 					>Reject</button
 				>

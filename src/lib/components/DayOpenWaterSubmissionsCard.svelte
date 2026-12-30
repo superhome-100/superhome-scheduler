@@ -64,13 +64,11 @@
 </script>
 
 {#if submissions.length}
-	<div class="text-center w-full" on:click={onClick}>
-		<div
-			class="bg-gradient-to-br from-openwater-bg-from to-openwater-bg-to text-openwater-fg py-0.5 sm:py-2 pr-1 flex flex-col rounded-md cursor-pointer text-sm"
-		>
+	<div class="text-left w-full" on:click={onClick}>
+		<div class="ow-card">
 			{#each _.sortBy(submissions, 'user') as rsv (rsv.id)}
 				<div class="flex items-center w-full px-2">
-					<div class="flex-1 text-xs lg:text-base {curUserStyling(rsv)} overflow-auto break-all">
+					<div class="flex-1 {curUserStyling(rsv)}">
 						{displayTag(rsv, adminView)}
 					</div>
 
@@ -79,7 +77,7 @@
 							<form on:submit|preventDefault={(e) => adminBuoyUpdate(e, rsv)}>
 								<input type="hidden" name="id" value={rsv.id} />
 								<select
-									name="buoy"
+									name="buoy" aria-label="Assign buoy"
 									class="text-xs bg-white text-black py-0 px-1 rounded border-0 h-6 w-20"
 									on:change={(e) => e.currentTarget.form.requestSubmit()}
 								>
@@ -100,18 +98,18 @@
 			{/each}
 
 			{#if adminComment || (userComments.length && adminView)}
-				<hr class="border-t border-white/10 my-2 mx-2" />
+				<hr class="border-t border-current opacity-15 my-2 mx-2" />
 				<div class="px-2 text-left space-y-1">
 					{#if adminComment}
-						<div class="text-[0.75rem] italic text-gray-300 leading-tight">
-							<span class="not-italic font-semibold text-amber-200">Admin:</span>
+						<div class="text-[0.75rem] italic ow-note leading-tight">
+							<span class="not-italic font-semibold ow-author">Admin:</span>
 							{adminComment}
 						</div>
 					{/if}
 					{#if adminView}
 						{#each userComments as comment (comment)}
-							<div class="text-[0.7rem] italic text-gray-300 leading-tight">
-								<span class="not-italic font-semibold text-gray-100">{comment.name}:</span>
+							<div class="text-[0.7rem] italic ow-note leading-tight">
+								<span class="not-italic font-semibold ow-author">{comment.name}:</span>
 								{comment.text}
 							</div>
 						{/each}

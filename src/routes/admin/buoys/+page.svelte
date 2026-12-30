@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../style.css';
 	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
@@ -97,7 +98,7 @@
 			<h1>Buoys</h1>
 			<p>{data.buoys.length} total · {active} active · {data.buoys.length - active} inactive</p>
 		</div>
-		<button class="btn-cancel" disabled={!!draft} on:click={() => edit(blank)}>+ Add Buoy</button>
+		<button class="btn-save" disabled={!!draft} on:click={() => edit(blank)}>+ Add Buoy</button>
 	</header>
 	<fieldset disabled={!!draft}>
 		<div class="tools">
@@ -171,7 +172,9 @@
 						</td>
 						<td>{b.maxDepth === null ? '—' : b.maxDepth + ' m'}</td>
 						{#if !compact}{#each equipment as [key, label]}
-								<td class="gear" title={label}>{b[key] === null ? 'N/A' : b[key] ? '✓' : '—'}</td>
+								<td class="gear" class:equipped={b[key]} title={label}
+									>{b[key] === null ? 'N/A' : b[key] ? '✓' : '—'}</td
+								>
 							{/each}{/if}
 						<td><span class:active={b.isActive}>● {b.isActive ? 'Active' : 'Inactive'}</span></td>
 					</tr>
@@ -272,7 +275,6 @@
 </div>
 
 <style>
-	@import '../style.css';
 	header,
 	.tools {
 		display: flex;
@@ -298,12 +300,14 @@
 	.tools > * {
 		margin: 0;
 		min-height: 42px;
-		flex: 1 1 9rem;
+		flex: 0 1 180px;
 		min-width: 0;
 	}
 	.filter {
 		border: 1px solid var(--border-default);
-		border-radius: 3px;
+		border-radius: 9px;
+		background: var(--mist-card);
+		color: var(--mist-link);
 	}
 	.clear,
 	.name {
@@ -365,6 +369,23 @@
 	.gear {
 		text-align: center;
 	}
+	.equipped {
+		color: var(--mist-link);
+		font-weight: 700;
+	}
+	.name {
+		background: var(--mist-soft);
+		min-width: 36px;
+		max-width: 100%;
+		padding: 5px 8px;
+	}
+	.clear {
+		background: transparent;
+		padding: 4px;
+	}
+	.tools {
+		margin-bottom: 4px;
+	}
 	.inactive,
 	.inactive .name {
 		color: var(--text-label);
@@ -391,6 +412,18 @@
 		flex-wrap: wrap;
 	}
 	@media (max-width: 760px) {
+		.tools {
+			gap: 6px;
+			display: grid;
+			grid-template-columns: 0.85fr 1.22fr 1fr;
+		}
+		.tools > * {
+			font-size: 14px;
+			padding-left: 6px;
+		}
+		.tools .filter {
+			padding: 0 3px;
+		}
 		.main-row td:last-child {
 			white-space: nowrap;
 		}

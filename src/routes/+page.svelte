@@ -46,13 +46,9 @@
 		<br />
 		<br />
 	{/if}
-	<div class="flex w-full">
-		<div
-			class="text-lg font-semibold flex-grow text-center align-middle justify-center flex items-center"
-		>
-			{($user.name || '').split(' ')[0]}'s Reservations
-		</div>
-		<div class="flex-shrink-0" style="flex-basis: 48px;">
+	<div class="page-heading">
+		<h1>My Reservations</h1>
+		<div class="flex-shrink-0" >
 			{#if $user.status !== 'disabled'}
 				<Modal><ReservationDialog /></Modal>
 			{/if}
@@ -93,7 +89,7 @@
 
 			/* Visual definition */
 			border: 5px solid #f3f3f3; /* Track color */
-			border-top: 5px solid #3498db; /* Indicator color */
+			border-top: 5px solid var(--mist-primary); /* Indicator color */
 			border-radius: 50%; /* Circular clipping */
 
 			/* Animation properties */

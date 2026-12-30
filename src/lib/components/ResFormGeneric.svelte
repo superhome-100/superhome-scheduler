@@ -12,6 +12,8 @@
 	import { minValidDateStr, maxValidDateStr } from '$lib/reservationTimes';
 	import { adminView, displayStatus, isMyReservation, isOpenForBooking } from '$lib/utils';
 	import BuddyMatch from '$lib/components/BuddyMatch.svelte';
+	import { getContext } from 'svelte';
+	const { close } = getContext<{close: () => void}>('simple-modal');
 	import PlusIcon from '$lib/components/PlusIcon.svelte';
 	import DeleteIcon from '$lib/components/DeleteIcon.svelte';
 	import ExclamationCircle from '$lib/components/ExclamationCircle.svelte';
@@ -186,7 +188,7 @@
 <svelte:window on:keydown={navigateList} />
 
 <div class="row w-full">
-	<ul class="flex flex-col w-full px-8">
+	<ul class="booking-fields">
 		{#if viewOnly}
 			<InputLabel forInput="formStatus" label="Status">
 				<input type="hidden" name="status" value={status} />
@@ -272,13 +274,12 @@
 					</ul>
 					{#if !viewOnly}
 						<button
-							class="flex dark:text-white w-full max-w-[80px]"
+							class="add-buddy"
 							type="button"
 							on:click={addBuddyField}
 							disabled={disabled || buddyFields.length == maxBuddies}
 						>
-							ADD
-							<PlusIcon svgClass="h-6 w-6" />
+							<PlusIcon svgClass="h-5 w-5" /> Add Buddy
 						</button>
 					{/if}
 				</div>
@@ -287,7 +288,7 @@
 		{#if isMyReservation($storedUser, rsv) || adminView($storedUser, viewOnly)}
 			<InputLabel forInput="formComments" label="Comment">
 				<textarea
-					id="formComments"
+					id="formComments" placeholder="Add a comment…"
 					name="comments"
 					class="w-full mb-4"
 					bind:value={comments}
@@ -316,11 +317,12 @@
 				<span class="block sm:inline"><ExclamationCircle />{error}</span>
 			</div>
 		{/if}
-		<div class="text-right p-2">
+		<div class="form-actions">
+			{#if !viewOnly && !rsv}<button type="button" on:click={() => close()}>Cancel</button>{/if}
 			{#if isOpen}
 				<button
 					type="submit"
-					class="bg-gray-100 disabled:text-gray-400 px-3 py-1"
+					class="mist-primary"
 					tabindex="6"
 					disabled={!$canSubmit || extendDisabled}
 					hidden={viewOnly}
@@ -328,7 +330,7 @@
 					{#if rsv}
 						Update
 					{:else}
-						Submit
+						Submit Request
 					{/if}
 				</button>
 			{:else}

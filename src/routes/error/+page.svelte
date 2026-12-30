@@ -8,12 +8,8 @@
 		}
 	}
 </script>
-
-<p style="text-align: center">
-	Sorry! Seems We're having trouble communicating with the server right now. Please try again later.
-</p>
-<div style="width: 100%; text-align: center">
-	<a href="/">
-		<button>Home</button>
-	</a>
+<div class="entry-panel">
+<h1>Connection error</h1>
+<p>We’re having trouble reaching the server. Please try again later.</p>
+<a href="/" class="mist-primary">Home</a>
 </div>

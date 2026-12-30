@@ -21,7 +21,9 @@
 	import { sineIn } from 'svelte/easing';
 	import { viewMode } from '$lib/stores';
 	import { toast } from 'svelte-french-toast';
-	import { page } from '$app/state';
+	import { page } from '$app/stores';
+	import NavIcon from './NavIcon.svelte';
+	$: activeUrl = $page.url.pathname.replace(/^\/(?:multi|single)-day\/([^/]+).*$/, '/multi-day/$1');
 	import { signOut } from '$lib/user';
 	import { onMount } from 'svelte';
 	import { subscription } from '$lib/client/push';
@@ -125,7 +127,7 @@
 
 	async function userLogout() {
 		toast
-			.promise(signOut(page.data.supabase), {
+			.promise(signOut($page.data.supabase), {
 				loading: 'Logging out...',
 				success: 'You are now logged out',
 				error: 'Error: could not log out!'
@@ -189,14 +191,15 @@
 
 <svelte:window bind:innerWidth={width} />
 
-<Navbar let:hidden let:toggle class="!z-50">
+<Navbar let:hidden let:toggle class="app-nav !z-50">
 	<NavHamburger onClick={toggleDrawer} class="ml-3 {user ? '!block' : 'hidden'}" />
-	<NavBrand href="/" class="lg:ml-64">
+	<NavBrand href="/" class="brand-nav">
 		<div class="flex self-center whitespace-nowrap xs:text-xl font-semibold dark:text-white">
 			{#if PUBLIC_STAGE === 'production'}
-				SuperHOME Scheduler
+				<img src="/android-chrome-192x192.png" alt="" width="32" height="32" />SuperHOME Scheduler
 			{:else}
-				<span style="background-color: red;">SHS {PUBLIC_STAGE} v{__APP_VERSION__}</span>
+				<img src="/android-chrome-192x192.png" alt="" width="32" height="32" />
+				<span>SuperHOME</span><span class="stage-tag">{PUBLIC_STAGE} v{__APP_VERSION__}</span>
 			{/if}
 			{#if $storedUser && !$supabaseIsOnline}
 				<button
@@ -233,11 +236,13 @@
 	id="sidebar"
 	divClass="overflow-y-auto z-50 p-4 bg-white dark:bg-[#252515]"
 >
-	<div class="flex items-center">
+	<div class="sidebar-brand">
+		<img src="/android-chrome-192x192.png" alt="" width="52" height="52" />
+		<div>SuperHOME<small>Scheduler</small></div>
 		<CloseButton on:click={() => (drawerHidden = true)} class="mb-4 dark:text-white lg:hidden" />
 	</div>
-	<Sidebar asideClass="w-54">
-		<SidebarWrapper divClass="overflow-y-auto py-4 px-3 rounded">
+	<Sidebar {activeUrl} activeClass="nav-current" asideClass="w-full">
+		<SidebarWrapper divClass="sidebar-body">
 			<SidebarGroup>
 				{#if user}
 					<SidebarDropdownWrapper label="Profile">
@@ -256,37 +261,45 @@
 						{/if}
 					</SidebarDropdownWrapper>
 				{/if}
-				<SidebarItem label="My Reservations" href="/" on:click={toggleSide} />
+				<SidebarItem label="My Reservations" href="/" on:click={toggleSide}
+					><NavIcon slot="icon" name="calendar" /></SidebarItem
+				>
 				<SidebarDropdownWrapper bind:isOpen={isOpenCalendarsMenu} label="Calendars">
-					<SidebarItem label="Pool" href="/multi-day/pool" {spanClass} on:click={toggleSide} />
+					<SidebarItem label="Pool" href="/multi-day/pool" {spanClass} on:click={toggleSide}
+						><NavIcon slot="icon" name="pool" /></SidebarItem
+					>
 					<SidebarItem
 						label="Open Water"
 						href="/multi-day/openwater"
 						{spanClass}
-						on:click={toggleSide}
-					/><SidebarItem
+						on:click={toggleSide}><NavIcon slot="icon" name="openwater" /></SidebarItem
+					><SidebarItem
 						label="Classroom"
 						href="/multi-day/classroom"
 						{spanClass}
-						on:click={toggleSide}
-					/>
+						on:click={toggleSide}><NavIcon slot="icon" name="classroom" /></SidebarItem
+					>
 				</SidebarDropdownWrapper>
 				{#if $viewMode === 'admin'}
 					<SidebarDropdownWrapper label="Admin" bind:isOpen={isOpenAdminMenu}>
-						<SidebarItem label="Users" {spanClass} href="/admin/users" on:click={toggleSide} />
+						<SidebarItem label="Users" {spanClass} href="/admin/users" on:click={toggleSide}
+							><NavIcon slot="icon" name="users" /></SidebarItem
+						>
 						<SidebarItem
 							label="Reservations"
 							{spanClass}
 							href="/admin/reservations"
-							on:click={toggleSide}
-						/>
-						<SidebarItem label="Buoys" {spanClass} href="/admin/buoys" on:click={toggleSide} />
+							on:click={toggleSide}><NavIcon slot="icon" name="list" /></SidebarItem
+						>
+						<SidebarItem label="Buoys" {spanClass} href="/admin/buoys" on:click={toggleSide}
+							><NavIcon slot="icon" name="buoy" /></SidebarItem
+						>
 						<SidebarItem
 							label="Send Notification"
 							{spanClass}
 							href="/admin/notify-reservations"
-							on:click={toggleSide}
-						/>
+							on:click={toggleSide}><NavIcon slot="icon" name="mail" /></SidebarItem
+						>
 						<SidebarDropdownWrapper label="Admin: Advanced" isOpen={false}>
 							<SidebarItem label="Supabase" {spanClass} target="_blank" href={supabaseTableUrl} />
 							<SidebarItem

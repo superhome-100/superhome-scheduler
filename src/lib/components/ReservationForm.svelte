@@ -54,8 +54,8 @@
 </script>
 
 {#if hasForm}
-	<div class="px-2">
-		<div class="form-title">reservation request</div>
+	<div class="request-panel">
+		<div class="form-title">Reservation Request</div>
 		<form method="POST" action="/?/submitReservation" use:enhance={submitReservation}>
 			{#if category === 'pool'}
 				<ResFormPool bind:dayStr bind:category {error} />

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../style.css';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import {
@@ -198,6 +199,7 @@
 <svelte:window on:keydown={(e) => handleKeydown(e, document.getElementById('searchTerm'))} />
 
 <div class="admin-view">
+	<h1>Users</h1>
 	<div class="filter-bar">
 		<select
 			bind:value={statusFilter}
@@ -327,14 +329,21 @@
 </div>
 
 <style>
-	@import '../style.css';
 
 	.active {
-		background-color: #1e6f39 !important;
+		background: color-mix(in srgb, var(--mist-ok) 10%, var(--mist-card));
+		color: var(--mist-ok);
 		width: 100%;
+		padding: 4px;
+		font-size: 13px;
+		border-radius: 20px;
 	}
 	.disabled {
-		background-color: #b87255 !important;
+		background: var(--mist-soft);
+		color: var(--mist-sub);
 		width: 100%;
+		padding: 4px;
+		font-size: 13px;
+		border-radius: 20px;
 	}
 </style>

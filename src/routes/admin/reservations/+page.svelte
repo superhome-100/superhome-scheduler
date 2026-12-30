@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../style.css';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import {
@@ -441,6 +442,7 @@
 	use:swipe={{ timeframe: 300, minSwipeDistance: 10, touchAction: 'pan-y' }}
 	on:swipe={swipeHandler}
 >
+	<h1>Reservations</h1>
 	<div class="filter-bar">
 		<input
 			type="date"
@@ -783,13 +785,14 @@
 </div>
 
 <style>
-	@import '../style.css';
 
 	.search-input-button {
 		box-sizing: border-box !important;
 		appearance: none !important;
-		margin: 4.8px;
-		height: 32px;
+		margin: 0;
+		min-height: 40px;
+		color: var(--mist-link);
+		background: var(--mist-soft);
 		padding-top: 2px !important;
 		padding-bottom: 2px !important;
 	}
@@ -804,7 +807,8 @@
 
 	.main-sub-row td {
 		padding-top: 0 !important;
-		color: #666;
+		border-top: 0;
+		color: var(--mist-sub);
 		font-size: 0.9em;
 	}
 
@@ -817,8 +821,9 @@
 	}
 
 	.status-btn {
-		padding: 1px;
-		width: 80px;
+		padding: 4px;
+		border-radius: 20px;
+		width: 90px;
 		font-size: small;
 	}
 
@@ -832,8 +837,10 @@
 	.menu {
 		display: none; /* Hidden by default */
 		position: absolute;
-		background: white;
-		border: 1px solid #ccc;
+		background: var(--mist-card);
+		border-radius: 10px;
+		box-shadow: var(--mist-shadow);
+		border: 1px solid var(--mist-border);
 		padding: 10px;
 		z-index: 1;
 		min-width: 120px;
@@ -851,6 +858,6 @@
 		white-space: nowrap;
 	}
 	.dropdown-label:hover {
-		background: #f0f0f0;
+		background: var(--mist-tint);
 	}
 </style>

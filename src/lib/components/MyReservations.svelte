@@ -6,7 +6,8 @@
 	import CancelDialog from './CancelDialog.svelte';
 	import RsvTabs from './RsvTabs.svelte';
 	import type { Reservation, ReservationEx, ReservationPeriod } from '$types';
-	import { ReservationCategory, ReservationStatus } from '$types';
+	import NavIcon from './NavIcon.svelte';
+	import { ReservationStatus } from '$types';
 	import dayjs from 'dayjs';
 	import { storedSettings } from '$lib/client/stores';
 	import { displayStatus } from '$lib/utils';
@@ -15,52 +16,26 @@
 	export let reservations: ReservationEx[];
 	export let isLoading: boolean;
 
-	const bgColorByCategoryFrom: { [key: string]: string } = {
-		[ReservationCategory.pool]: 'from-pool-bg-from',
-		[ReservationCategory.openwater]: 'from-openwater-bg-from',
-		[ReservationCategory.classroom]: 'from-classroom-bg-from'
+	const categories: Record<string, string> = {
+		openwater: 'Open Water',
+		pool: 'Pool',
+		classroom: 'Classroom'
+	};
+	const types: Record<string, string> = {
+		autonomous: 'Autonomous',
+		course: 'Course / Coaching',
+		proSafety: 'Pro-Safety',
+		autonomousPlatform: 'Autonomous on Platform',
+		autonomousPlatformCBS: 'Platform + CBS',
+		competitionSetupCBS: 'Competition-Setup Training',
+		cbs: 'CBS'
 	};
 
-	const bgColorByCategoryTo: { [key: string]: string } = {
-		[ReservationCategory.pool]: 'to-pool-bg-to',
-		[ReservationCategory.openwater]: 'to-openwater-bg-to',
-		[ReservationCategory.classroom]: 'to-classroom-bg-to'
-	};
-
-	const catDesc = (rsv: Reservation) => {
-		let desc = rsv.resType;
-		if (rsv.resType === 'course') {
-			desc += ' +' + rsv.numStudents;
-		}
-		return desc;
-	};
-
-	const timeDesc = (rsv: Reservation) => {
-		const fmt = (time: string) => {
-			let rx = /([0-9]+):([0-9]+)/;
-			let m = rx.exec(time);
-			let hr = parseInt(m[1]);
-			let ind = 'a';
-			if (hr >= 12) {
-				ind = 'p';
-			}
-			if (hr > 12) {
-				hr -= 12;
-			}
-			if (m[2] == '00') {
-				return hr + ind;
-			} else {
-				return hr + ':' + m[2] + ind;
-			}
-		};
-		let desc;
-		if (['pool', 'classroom'].includes(rsv.category)) {
-			desc = ' ' + fmt(rsv.startTime) + '-' + fmt(rsv.endTime);
-		} else if (rsv.category === 'openwater') {
-			desc = rsv.owTime + ' ' + rsv.maxDepth + 'm ';
-		}
-		return desc;
-	};
+	function description(rsv: Reservation) {
+		if (rsv.resType === 'course') return types.course + ' +' + rsv.numStudents;
+		if (rsv.category === 'openwater' && rsv.resType === 'autonomous') return 'Autonomous on Buoy';
+		return types[rsv.resType] ?? rsv.resType;
+	}
 
 	const { open } = getContext('simple-modal') as { open: (component: any, props: any) => void };
 
@@ -95,34 +70,22 @@
 	): ReservationsByMonth[] => {
 		const sorted = sortChronologically(rsvs, resPeriod);
 
-		if (resPeriod === 'upcoming') {
-			if (sorted.length > 0) return [{ rsvs: sorted }];
-			else return [];
-		} else {
-			return sorted.reduce((grps, rsv) => {
-				const month = dayjs(rsv.date).format('MMMM-YYYY');
-				const monthGroup = grps.find((g) => g.month === month);
-				if (monthGroup) {
-					monthGroup.rsvs.push(rsv);
-				} else {
-					grps.push({
-						month: month,
-						rsvs: [rsv]
-					});
-				}
-				return grps;
-			}, [] as ReservationsByMonth[]);
-		}
+		return sorted.reduce((grps, rsv) => {
+			const month = dayjs(rsv.date).format('MMMM YYYY');
+			const monthGroup = grps.find((g) => g.month === month);
+			if (monthGroup) {
+				monthGroup.rsvs.push(rsv);
+			} else {
+				grps.push({
+					month: month,
+					rsvs: [rsv]
+				});
+			}
+			return grps;
+		}, [] as ReservationsByMonth[]);
 	};
 
 	$: rsvGroups = groupRsvs(resPeriod, reservations);
-
-	const statusTextColor: { [key: string]: string } = {
-		[ReservationStatus.confirmed]: 'text-status-confirmed',
-		[ReservationStatus.pending]: 'text-status-pending',
-		[ReservationStatus.rejected]: 'text-status-rejected',
-		[ReservationStatus.canceled_with_fee]: 'text-status-canceled_with_fee'
-	};
 
 	const totalThisMonth = (rsvs: Reservation[]): number => {
 		return rsvs.reduce((acc, rsv) => acc + (rsv.price ?? 0), 0);
@@ -130,63 +93,217 @@
 </script>
 
 {#if isLoading}
-	<div>Loading...</div>
+	<p class="blank-list">Loading reservations…</p>
 {:else if rsvGroups.length === 0}
-	<div>No reservations found.</div>
+	<div class="blank-list">
+		<NavIcon name="calendar" />
+		<p>No {resPeriod === 'upcoming' ? 'upcoming' : 'completed'} reservations</p>
+	</div>
 {/if}
-<table class="m-auto border-separate border-spacing-y-1">
-	<tbody>
-		{#each rsvGroups as { month, rsvs } (month)}
-			{#each rsvs as rsv (rsv.id)}
-				<tr
-					on:click={() => showViewRsv(rsv)}
-					on:keypress={() => showViewRsv(rsv)}
-					class="[&>td]:w-24 h-10 bg-gradient-to-br {bgColorByCategoryFrom[
-						rsv.category
-					]} {bgColorByCategoryTo[rsv.category]} cursor-pointer"
-				>
-					<td class="rounded-s-xl text-white text-sm font-semibold"
-						>{dayjs(rsv.date).format('D MMM')}</td
+{#each rsvGroups as { month, rsvs } (month)}
+	<section class="bookings">
+		<h2>{month}</h2>
+		{#each rsvs as rsv (rsv.id)}
+			<article>
+				<button class="booking" on:click={() => showViewRsv(rsv)}>
+					<time datetime={rsv.date}
+						>{dayjs(rsv.date).format('ddd')}<b>{dayjs(rsv.date).format('DD')}</b></time
 					>
-					<td class="text-white text-sm font-semibold">{catDesc(rsv)}</td>
-					<td class="text-white text-sm font-semibold">{timeDesc(rsv)}</td>
-					<td class="text-white text-sm font-semibold">
-						<div class="align-middle m-auto w-fit rounded-lg {statusTextColor[rsv.status]}">
-							{displayStatus(rsv.status)}
-						</div>
-					</td>
-					{#if beforeCancelCutoff($storedSettings, rsv.date, rsv.startTime, rsv.category) && (rsv.status === ReservationStatus.confirmed || rsv.status === ReservationStatus.pending)}
-						<td
-							on:click|stopPropagation={() => {}}
-							on:keypress|stopPropagation={() => {}}
-							class="rounded-e-xl"
+					<span class="booking-info {rsv.category}">
+						<NavIcon name={rsv.category} />
+						<span
+							><strong>{categories[rsv.category]}</strong><small
+								>{description(rsv)}{rsv.category === 'openwater'
+									? ' · ' + rsv.maxDepth + ' m'
+									: ''}</small
+							></span
 						>
-							<Modal>
-								<CancelDialog {rsv} />
-							</Modal>
-						</td>
-					{:else}
-						<td class="text-white text-sm font-semibold rounded-e-xl">
-							{#if rsv.price == null}
-								TBD
-							{:else}
-								₱{rsv.price}
-							{/if}
-						</td>
-					{/if}
-				</tr>
-			{/each}
-			{#if resPeriod === 'past'}
-				<tr class="[&>td]:w-24 h-10">
-					<td /><td /><td />
-					<td class="bg-rose-500 text-white text-sm font-semibold rounded-s-xl">
-						{month} Total:
-					</td>
-					<td class="bg-rose-500 text-white text-sm font-semibold rounded-e-xl">
-						₱{totalThisMonth(rsvs)}
-					</td>
-				</tr>
-			{/if}
+					</span>
+					<span class="session-time"
+						>{rsv.category === 'openwater'
+							? rsv.owTime + ' Session'
+							: rsv.startTime.slice(0, 5) + ' – ' + rsv.endTime.slice(0, 5)}</span
+					>
+					<span class="booking-state {rsv.status}">{displayStatus(rsv.status)}</span>
+				</button>
+				{#if beforeCancelCutoff($storedSettings, rsv.date, rsv.startTime, rsv.category) && (rsv.status === ReservationStatus.confirmed || rsv.status === ReservationStatus.pending)}
+					<Modal><CancelDialog {rsv} /></Modal>
+				{:else}
+					<span class="price">{rsv.price == null ? 'TBD' : '₱' + rsv.price}</span>
+				{/if}
+			</article>
 		{/each}
-	</tbody>
-</table>
+		{#if resPeriod === 'past'}<p class="month-total">
+				{month} total · ₱{totalThisMonth(rsvs)}
+			</p>{/if}
+	</section>
+{/each}
+
+<style>
+	.blank-list {
+		padding: 4rem 1rem;
+		background: var(--mist-card);
+		border: 1px solid var(--mist-line);
+		border-radius: 16px;
+		color: var(--mist-sub);
+		display: grid;
+		justify-items: center;
+		gap: 12px;
+	}
+	.bookings {
+		text-align: left;
+		margin: 24px 0;
+	}
+	h2 {
+		color: var(--mist-sub);
+		font-size: 17px;
+		font-weight: 600;
+		margin: 0 0 12px;
+	}
+	article {
+		display: flex;
+		align-items: center;
+		background: var(--mist-card);
+		border: 1px solid var(--mist-line);
+		border-radius: 14px;
+		box-shadow: var(--mist-shadow);
+		margin-bottom: 12px;
+		padding-right: 12px;
+	}
+	article:hover {
+		border-color: var(--mist-primary);
+	}
+	.booking {
+		background: none;
+		border: 0;
+		display: grid;
+		align-items: center;
+		flex: 1;
+		min-width: 0;
+		grid-template-columns: 56px minmax(0, 1fr) 128px 120px;
+		text-align: left;
+		gap: 16px;
+		padding: 18px;
+		color: var(--mist-ink);
+		font-size: 15px;
+	}
+	time {
+		background: var(--mist-soft);
+		border-radius: 10px;
+		padding: 6px;
+		text-align: center;
+		font-weight: 600;
+		font-size: 12px;
+		text-transform: uppercase;
+		color: var(--mist-sub);
+	}
+	time b {
+		display: block;
+		font-size: 23px;
+		line-height: 1.2;
+		color: var(--mist-ink);
+	}
+	.booking-info {
+		display: flex;
+		gap: 12px;
+		align-items: center;
+		overflow-wrap: anywhere;
+	}
+	.booking-info :global(svg) {
+		color: var(--mist-link);
+		flex-shrink: 0;
+		width: 26px;
+		height: 26px;
+	}
+	.pool :global(svg) {
+		color: #34948e;
+	}
+	.classroom :global(svg) {
+		color: #877eb2;
+	}
+	small {
+		display: block;
+		color: var(--mist-sub);
+		font-size: 13px;
+	}
+	strong {
+		font-size: 17px;
+	}
+	.booking-state {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		text-transform: capitalize;
+		color: var(--mist-sub);
+	}
+	.booking-state:before {
+		content: '';
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: currentColor;
+		flex-shrink: 0;
+	}
+	.confirmed {
+		color: var(--mist-ok);
+	}
+	.pending,
+	.canceled_with_fee {
+		color: var(--mist-warn);
+	}
+	.rejected {
+		color: var(--mist-danger);
+	}
+	.price,
+	.month-total {
+		color: var(--mist-sub);
+		font-weight: 600;
+		text-align: right;
+	}
+	article :global(.cancel-rsv) {
+		background: var(--mist-soft);
+		color: var(--mist-danger);
+		padding: 12px;
+	}
+	@media (max-width: 820px), (min-width: 1024px) and (max-width: 1180px) {
+		.booking {
+			grid-template-columns: 44px auto 1fr;
+			gap: 6px 9px;
+			padding: 12px 8px;
+			font-size: 12px;
+		}
+		time {
+			grid-row: 1/3;
+		}
+		.booking-info {
+			grid-column: 2/-1;
+			gap: 7px;
+		}
+		strong {
+			font-size: 15px;
+		}
+		.booking-info :global(svg) {
+			width: 19px;
+			height: 19px;
+		}
+		article {
+			padding-right: 5px;
+		}
+		small,
+		.price {
+			font-size: 12px;
+		}
+	}
+	@media (max-width: 390px) {
+		.booking {
+			grid-template-columns: 40px 1fr;
+		}
+		time {
+			grid-row: 1/4;
+		}
+		.session-time,
+		.booking-state {
+			grid-column: 2;
+		}
+	}
+</style>

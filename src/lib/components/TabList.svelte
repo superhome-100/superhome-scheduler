@@ -1,3 +1,3 @@
-<div class="p-2">
+<div class="tab-strip">
 	<slot />
 </div>

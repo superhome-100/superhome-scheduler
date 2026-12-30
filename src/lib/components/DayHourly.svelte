@@ -108,7 +108,7 @@
 		<div class="font-semibold text-red-600 text-xl text-center">Error assigning reservations!</div>
 		<div class="text-sm text-center mb-4">Please report this error to the admin</div>
 	{/if}
-	<div class="row text-xs sm:text-base">
+	<div class="hour-grid row text-xs sm:text-base">
 		<div class="column w-[12%] m-0 text-center">
 			<div style="height: 1lh" />
 			{#each displayTimes(date, category, $storedSettings) as t}

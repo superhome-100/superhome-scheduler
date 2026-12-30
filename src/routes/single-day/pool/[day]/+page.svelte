@@ -59,8 +59,8 @@
 </script>
 
 {#if $storedUser}
-	<div class="[&>*]:mx-auto flex items-center justify-between">
-		<div class="dropdown h-8 mb-4">
+	<div class="calendar-tools">
+		<div class="dropdown">
 			<label tabindex="0" class="border border-gray-200 dark:border-gray-700 btn btn-fsh-dropdown"
 				>Pool</label
 			>
@@ -70,14 +70,14 @@
 					{#if cat !== category}
 						<li>
 							<a class="text-xl active:bg-gray-300" href={getCategoryDatePath(cat, dayStr)}>
-								{cat}
+								{cat === 'openwater' ? 'Open Water' : cat}
 							</a>
 						</li>
 					{/if}
 				{/each}
 			</ul>
 		</div>
-		<div class="inline-flex items-center justify-between">
+		<div class="date-step">
 			<span on:click={prevDay} on:keypress={prevDay} class="cursor-pointer">
 				<Chevron direction="left" svgClass="h-8 w-8" />
 			</span>
@@ -90,7 +90,7 @@
 				)}
 			</span>
 		</div>
-		<span class="mr-2">
+		<span class="book-slot">
 			<Modal
 				on:open={() => (modalOpened = true)}
 				on:close={() => {
@@ -99,14 +99,13 @@
 			>
 		</span>
 	</div>
-	<br />
-	<div class="flex justify-between">
+	<div class="day-actions">
 		<a
 			class="inline-flex items-center border border-solid border-transparent hover:border-black rounded-lg pl-1.5 pr-4 py-0 hover:text-white hover:bg-gray-700"
 			href="/multi-day/pool/{getYYYYMM(dayJs)}"
 		>
 			<span><Chevron direction="left" /></span>
-			<span class="xs:text-xl pb-1 whitespace-nowrap">month</span>
+			<span class="xs:text-xl pb-1 whitespace-nowrap">Month</span>
 		</a>
 		{#if $viewMode === 'admin'}
 			<button
@@ -119,7 +118,6 @@
 			</button>
 		{/if}
 	</div>
-	<br />
 	<div
 		class="w-full min-h-[500px]"
 		use:swipe={{ timeframe: 300, minSwipeDistance: 10, touchAction: 'pan-y' }}

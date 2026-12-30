@@ -111,7 +111,7 @@
 		animation: spin 1s linear infinite;
 		border: 2px solid transparent;
 		border-radius: 50%;
-		border-top-color: #0087ff;
+		border-top-color: var(--mist-primary);
 		height: 20px;
 		margin: auto;
 		width: 20px;

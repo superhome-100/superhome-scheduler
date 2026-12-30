@@ -43,8 +43,8 @@
 	let preferAM = rsv?.attributes?.preferAM ?? false;
 	let pulley = rsv?.pulley ?? true;
 	let extraBottomWeight = rsv?.extraBottomWeight || false;
-	let bottomPlate = rsv == null ? true : (rsv.bottomPlate ?? false);
-	let largeBuoy = rsv == null ? true : (rsv.largeBuoy ?? false);
+	let bottomPlate = rsv == null ? true : rsv.bottomPlate ?? false;
+	let largeBuoy = rsv == null ? true : rsv.largeBuoy ?? false;
 	let discipline = rsv?.attributes?.discipline ?? rsv?.attributes?.cbs_discipline ?? undefined;
 	let diveTime = rsv?.attributes?.diveTime ?? rsv?.attributes?.cbs_diveTime ?? undefined;
 	let allowAutoAdjust = rsv?.allowAutoAdjust ?? true;
@@ -176,10 +176,18 @@
 
 		<InputLabel label="Time" forInput="formOwTime">
 			<div>
-				<select id="formOwTime" class="w-full" {disabled} name="owTimeManual" bind:value={owTime}>
-					<option value={OWTime.AM}>AM</option>
-					<option value={OWTime.PM}>PM</option>
-				</select>
+				<div class="time-picker" role="group" aria-label="Time">
+					{#each [OWTime.AM, OWTime.PM] as session}
+						<button
+							type="button"
+							id={session === OWTime.AM ? 'formOwTime' : 'formOwPm'}
+							{disabled}
+							aria-pressed={session === owTime}
+							on:click={() => (owTime = session)}>{session}</button
+						>
+					{/each}
+				</div>
+				<input type="hidden" name="owTimeManual" value={owTime} {disabled} />
 				<input type="hidden" name="owTime" value={owTime} />
 				{#if isAmFull && owTime === OWTime.AM}
 					<header class="bg-[#FF0000] text-white p-2 rounded-md">
@@ -253,7 +261,7 @@
 		{/if}
 
 		{#if resType === 'autonomous'}
-			<InputLabel label="auto-adjust" forInput="formAllowAutoAdjust">
+			<InputLabel label="Auto-adjust depth" forInput="formAllowAutoAdjust">
 				{#if disabled}
 					<input type="hidden" name="allowAutoAdjust" value={allowAutoAdjust ? 'on' : 'off'} />
 				{/if}
@@ -264,14 +272,17 @@
 					bind:checked={allowAutoAdjust}
 					{disabled}
 				/>
-				<label form="formAllowAutoAdjust" class="dark:text-white"
-					>auto-adjust to closest depth if no similar buddy available</label
+				<label for="formAllowAutoAdjust" class="dark:text-white"
+					>Use the closest depth if no similar buddy is available.</label
 				>
 			</InputLabel>
 		{/if}
 	</svelte:fragment>
 
-	<div class="dark:text-white flex flex-col items-start pl-[70px]" slot="categoryOptionals">
+	<div class="equipment-fields" slot="categoryOptionals">
+		{#if [ReservationType.autonomous, ReservationType.course].includes(resType)}
+			<h3>Equipment &amp; Training</h3>
+		{/if}
 		{#if owTime === 'PM' && (preferAM || isAmFull)}
 			<div>
 				{#if disabled}
@@ -287,7 +298,7 @@
 					<input type="hidden" name="pulley" value={pulley ? 'on' : 'off'} />
 				{/if}
 				<input type="checkbox" id="formPulley" name="pulley" checked={pulley} {disabled} />
-				<label for="formPulley">pulley</label>
+				<label for="formPulley">Pulley</label>
 			{:else if resType === ReservationType.course}
 				{#if disabled}
 					<input
@@ -297,7 +308,7 @@
 					/>
 				{/if}
 				<input type="radio" id="formPulley" name="pulley" value="on" checked={pulley} {disabled} />
-				<label for="formPulley">pulley</label>
+				<label for="formPulley">Pulley</label>
 				<input
 					type="radio"
 					id="formNoPulley"
@@ -306,7 +317,7 @@
 					checked={pulley == false}
 					{disabled}
 				/>
-				<label for="formNoPulley">no pulley</label>
+				<label for="formNoPulley">No pulley</label>
 			{/if}
 		</div>
 		{#if [ReservationType.autonomous, ReservationType.course].includes(resType)}
@@ -321,7 +332,7 @@
 					checked={extraBottomWeight}
 					{disabled}
 				/>
-				<label for="formBottomWeight">deep fim training</label>
+				<label for="formBottomWeight">Deep FIM Training</label>
 			</div>
 			<div>
 				{#if disabled}
@@ -334,14 +345,14 @@
 					checked={bottomPlate}
 					{disabled}
 				/>
-				<label for="formBottomPlate">bottom plate</label>
+				<label for="formBottomPlate">Bottom Plate</label>
 			</div>
 			<div>
 				{#if disabled}
 					<input type="hidden" name="largeBuoy" value={largeBuoy ? 'on' : 'off'} />
 				{/if}
 				<input type="checkbox" id="formLargeBuoy" name="largeBuoy" checked={largeBuoy} {disabled} />
-				<label for="formLargeBuoy">large buoy</label>
+				<label for="formLargeBuoy">Large Buoy</label>
 			</div>
 		{/if}
 	</div>
