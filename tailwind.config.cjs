@@ -24,11 +24,11 @@ const config = {
 				'classroom-fg': '#FFFFFF',
 				'root-bg-light': '#FFFFFF',
 				'root-bg-dark': '#17222d',
-				'status-pending': '#FFFF00',
-				'status-confirmed': '#00FF00',
-				'status-rejected': '#FF0000',
-				'status-canceled_with_fee': '#FCAD03',
-				'status-canceled': '#4f4f50'
+				'status-pending': '#f8eed6',
+				'status-confirmed': '#e1f0e9',
+				'status-rejected': '#f9e7e7',
+				'status-canceled_with_fee': '#f7e9df',
+				'status-canceled': '#e9edf2'
 			}
 		}
 	},

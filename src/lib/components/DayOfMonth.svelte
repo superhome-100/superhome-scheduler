@@ -10,35 +10,28 @@
 	export let category: ReservationCategory;
 	export let summary: DateReservationSummary;
 
+	$: today = dayjs(date).isSame(dayjs(), 'date');
 	$: isOpen = isOpenForBooking($storedSettings, date, category, null);
 </script>
 
-<div class="month-day overflow-hidden h-full" class:today={dayjs(date).isSame(dayjs(), 'date')}>
-	<a class="no-underline" href={getCategoryDatePath(category, date)}>
+<div class="month-day overflow-hidden h-full" class:today>
+	<a
+		aria-current={today ? 'date' : undefined}
+		class="no-underline"
+		href={getCategoryDatePath(category, date)}
+	>
 		<div class="h-full {isOpen ? '' : 'closed-day'}">
-			<p
-				class="flex justify-center w-6 m-auto {dayjs(date).isSame(dayjs(), 'date') &&
-					'rounded-[50%] bg-stone-100 dark:bg-stone-800'}"
-			>
-				{dayjs(date).get('date')}
-			</p>
+			<p>{dayjs(date).get('date')}</p>
 			{#if summary}
 				{#if category === 'openwater' && summary.openwater.AM + summary.openwater.PM > 0}
-					<div
-						class="mx-auto first-of-type:mt-2 first-of-type:mb-1 flex items-center justify-center text-sm rounded-xl h-6 w-10 md:w-16 px-1 rsv {category}"
-					>
-						<span style="color: {summary.openwater.ow_am_full ? 'var(--mist-danger)' : ''}">
-							<span class="hidden md:inline">AM</span>
-							+{summary.openwater.AM}
-						</span>
+					<div class="rsv openwater session-count" class:full={summary.openwater.ow_am_full}>
+						<span>AM</span><span>+{summary.openwater.AM}</span>
 					</div>
 					<div
-						class="mx-auto first-of-type:mt-2 first-of-type:mb-1 flex items-center justify-center text-sm rounded-xl h-6 w-10 md:w-16 px-1 rsv {category}"
+						class="rsv openwater session-count afternoon"
+						class:full={summary.openwater.ow_pm_full}
 					>
-						<span style="color: {summary.openwater.ow_pm_full ? 'var(--mist-danger)' : ''}">
-							<span class="hidden md:inline">PM</span>
-							+{summary.openwater.PM}
-						</span>
+						<span>PM</span><span>+{summary.openwater.PM}</span>
 					</div>
 				{/if}
 

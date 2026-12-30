@@ -141,7 +141,7 @@
 				{#if !isAMOpen}
 					<span class="bg-[#565843] text-white p-2 rounded-md">is closed 🔒</span>
 				{:else if isAmFull}
-					<span class="bg-[#FF0000] text-white p-2 rounded-md">is full</span>
+					<span class="bg-status-rejected p-2 rounded-md">is full</span>
 				{/if}
 				{#if $viewMode === 'admin'}
 					<div class="boat-counts" style="margin-top: 0.5rem;">
@@ -162,7 +162,7 @@
 				{#if !isPMOpen}
 					<span class="bg-[#565843] text-white p-2 rounded-md">is closed 🔒</span>
 				{:else if isPmFull}
-					<span class="bg-[#FF0000] text-white p-2 rounded-md">is full</span>
+					<span class="bg-status-rejected p-2 rounded-md">is full</span>
 				{/if}
 				{#if $viewMode === 'admin'}
 					<div class="boat-counts" style="margin-top: 0.5rem;">
@@ -373,8 +373,8 @@
 			font-weight: 600;
 		}
 		.session-switch [aria-pressed='true'] {
-			background: var(--mist-tint);
-			color: var(--mist-link);
+			background: var(--mist-primary);
+			color: white;
 			box-shadow: var(--mist-shadow);
 		}
 		.session-pair {

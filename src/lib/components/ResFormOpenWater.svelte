@@ -190,11 +190,11 @@
 				<input type="hidden" name="owTimeManual" value={owTime} {disabled} />
 				<input type="hidden" name="owTime" value={owTime} />
 				{#if isAmFull && owTime === OWTime.AM}
-					<header class="bg-[#FF0000] text-white p-2 rounded-md">
+					<header class="bg-status-rejected p-2 rounded-md">
 						Morning session is full please book in the afternoon/PM instead.
 					</header>
 				{:else if isPmFull && owTime === OWTime.PM}
-					<header class="bg-[#FF0000] text-white p-2 rounded-md">
+					<header class="bg-status-rejected p-2 rounded-md">
 						Afternoon session is full, try to book for AM or another day instead.
 					</header>
 				{/if}

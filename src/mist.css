@@ -405,18 +405,60 @@ body input:is([type='checkbox'], [type='radio']):not([role='switch']) {
 .window[role='dialog'] button[hidden] {
 	display: none;
 }
+/* Keep the administrator controls in normal flow below every type of reservation. */
 .window[role='dialog'] .approval-actions {
-	display: flex;
-	gap: 6px;
-	flex-wrap: wrap;
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+	width: 100%;
+	gap: 10px;
+	margin-top: 18px;
+	padding-top: 16px;
+	border-top: 1px solid var(--mist-line);
 }
-.approval-actions button {
-	flex: 1;
-	min-width: 90px;
-	padding: 10px 4px;
+.window[role='dialog'] .approval-actions button[type='submit'] {
+	min-width: 0;
+	min-height: 44px;
+	padding: 9px 4px;
+	font-size: 15px;
+	font-weight: 600;
+	border-radius: 9px;
 }
-.window[role='dialog'] [class*='bg-status-'] {
-	color: #13202a;
+@media (max-width: 540px) {
+	.window[role='dialog'] .approval-actions {
+		gap: 6px;
+	}
+	.window[role='dialog'] .approval-actions button[type='submit'] {
+		font-size: 14px;
+	}
+	.window[role='dialog'] .approval-actions:has(button:nth-child(4)) {
+		grid-auto-flow: row;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+.status-label {
+	display: inline-flex;
+	padding: 5px 12px;
+	font-size: 13px;
+	font-weight: 650;
+	line-height: 1.4;
+	letter-spacing: 0.025em;
+	border-radius: 8px;
+}
+.bg-status-pending {
+	color: #78531b;
+}
+.bg-status-confirmed {
+	color: #24604c;
+}
+.bg-status-rejected {
+	color: #923e46;
+}
+.bg-status-canceled {
+	color: #47566a;
+}
+.bg-status-canceled_with_fee {
+	color: #884d25;
 }
 .window[role='dialog'] form[action*='cancelReservation'] button[type='submit'] {
 	background: #a33e48;
@@ -495,11 +537,27 @@ body input:is([type='checkbox'], [type='radio']):not([role='switch']) {
 	font-size: 15px;
 	font-weight: 600;
 }
-.time-picker button[aria-pressed='true'] {
-	background: var(--mist-tint);
-	color: var(--mist-link);
+.window[role='dialog'] .time-picker button[aria-pressed='true'] {
+	background: var(--mist-primary);
+	color: white;
+	opacity: 1;
 	box-shadow: var(--mist-shadow);
 }
+.time-picker button[aria-pressed='true']::before,
+.session-switch button[aria-pressed='true']::before {
+	content: '';
+	display: inline-block;
+	width: 11px;
+	height: 6px;
+	border-left: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: translateY(-3px) rotate(-45deg);
+	margin-right: 8px;
+}
+.window[role='dialog'] .time-picker button[aria-pressed='false']:disabled {
+	opacity: 1;
+}
+
 .equipment-fields {
 	gap: 6px 16px;
 	margin-top: 16px;
@@ -743,13 +801,25 @@ body input:is([type='checkbox'], [type='radio']):not([role='switch']) {
 	padding: 6px 0;
 	font-weight: 550;
 }
-.calendar .month-day.today,
 .calendar .month-day:hover {
-	background: var(--mist-tint);
+	background: var(--mist-soft);
+}
+.calendar .month-day.today {
+	box-shadow: inset 0 0 0 2px var(--mist-primary);
+	border-radius: 8px;
 }
 .calendar .month-day p {
 	font-size: 15px;
-	margin-bottom: 5px;
+	width: 26px;
+	line-height: 26px;
+	text-align: center;
+	margin: 0 auto 5px;
+}
+.calendar .month-day.today p {
+	color: white;
+	background: var(--mist-primary);
+	border-radius: 50%;
+	font-weight: 700;
 }
 .calendar .rsv {
 	background: var(--mist-tint);
@@ -758,6 +828,31 @@ body input:is([type='checkbox'], [type='radio']):not([role='switch']) {
 	font-weight: 600;
 	margin-bottom: 4px;
 	max-width: 95%;
+}
+.calendar .session-count {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	width: 68px;
+	height: 24px;
+	padding: 0;
+	font-size: 14px;
+}
+.calendar .session-count.afternoon {
+	background: #eeeaf6;
+	color: #60507c;
+}
+@media (prefers-color-scheme: dark) {
+	.calendar .session-count.afternoon {
+		background: #38324d;
+		color: #e0d6f6;
+	}
+}
+.calendar .session-count.full {
+	color: var(--mist-danger);
+	background: color-mix(in srgb, var(--mist-danger) 10%, var(--mist-card));
+	box-shadow: inset 0 0 0 1px currentColor;
 }
 .calendar .rsv.pool {
 	background: #deefed;
@@ -855,9 +950,19 @@ body input:is([type='checkbox'], [type='radio']):not([role='switch']) {
 		padding: 8px 6px;
 	}
 	.calendar td {
-		height: 82px;
+		height: 90px;
 	}
-	.calendar .rsv {
+	.calendar .month-day {
+		padding: 4px 0;
+	}
+	.calendar .session-count {
+		height: 20px;
+		font-size: clamp(10px, 2.8vw, 12px);
+		gap: 2px;
+		max-width: calc(100% - 5px);
+		letter-spacing: -0.025em;
+	}
+	.calendar .rsv:not(.session-count) {
 		font-size: 12px;
 		height: 20px;
 	}
