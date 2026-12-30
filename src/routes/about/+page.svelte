@@ -123,7 +123,7 @@
 		transform: scale(1.34) translate(0, 0.6%);
 	}
 	.portrait img[src$='neil-molina.webp'] {
-		transform: scale(1.72) translate(1%, 9%);
+		transform: scale(1.59) translate(1%, 9%);
 	}
 	.portrait img[src$='mate-pek.webp'] {
 		transform: scale(2.09) translate(1.5%, 15.7%);
