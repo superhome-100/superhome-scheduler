@@ -129,21 +129,32 @@
 	extendDisabled={((isAmFull && owTime === 'AM') || (isPmFull && owTime === 'PM')) && !rsv}
 >
 	<svelte:fragment slot="inputExtension">
-		{#if adminView($storedUser, viewOnly)}
-			<InputLabel label="Buoy" forInput="formBuoy">
-				<select class="w-full" id="formBuoy" name="buoy" value={rsv?.buoy}>
-					<option value="auto">Auto</option>
-					{#each buoysToShow as buoy (buoy.id)}
-						<option value={buoy.name}
-							>{buoy.name + ' - ' + buoyDesc(buoy)} - [{buoyIsAssignedTo(
-								buoy?.name,
-								$storedDayReservations
-							)}]</option
+		<InputLabel label="Time" forInput="formOwTime">
+			<div>
+				<div class="time-picker" role="group" aria-label="Time">
+					{#each [OWTime.AM, OWTime.PM] as session}
+						<button
+							type="button"
+							id={session === OWTime.AM ? 'formOwTime' : 'formOwPm'}
+							{disabled}
+							aria-pressed={session === owTime}
+							on:click={() => (owTime = session)}>{session}</button
 						>
 					{/each}
-				</select>
-			</InputLabel>
-		{/if}
+				</div>
+				<input type="hidden" name="owTimeManual" value={owTime} {disabled} />
+				<input type="hidden" name="owTime" value={owTime} />
+				{#if isAmFull && owTime === OWTime.AM}
+					<header class="bg-status-rejected p-2 rounded-md">
+						Morning session is full please book in the afternoon/PM instead.
+					</header>
+				{:else if isPmFull && owTime === OWTime.PM}
+					<header class="bg-status-rejected p-2 rounded-md">
+						Afternoon session is full, try to book for AM or another day instead.
+					</header>
+				{/if}
+			</div>
+		</InputLabel>
 
 		<InputLabel label="Type" forInput="formResType">
 			<select
@@ -174,32 +185,22 @@
 			{/if}
 		</InputLabel>
 
-		<InputLabel label="Time" forInput="formOwTime">
-			<div>
-				<div class="time-picker" role="group" aria-label="Time">
-					{#each [OWTime.AM, OWTime.PM] as session}
-						<button
-							type="button"
-							id={session === OWTime.AM ? 'formOwTime' : 'formOwPm'}
-							{disabled}
-							aria-pressed={session === owTime}
-							on:click={() => (owTime = session)}>{session}</button
+		{#if adminView($storedUser, viewOnly)}
+			<InputLabel label="Buoy" forInput="formBuoy">
+				<select class="w-full" id="formBuoy" name="buoy" value={rsv?.buoy}>
+					<option value="auto">Auto</option>
+					{#each buoysToShow as buoy (buoy.id)}
+						<option value={buoy.name}
+							>{buoy.name + ' - ' + buoyDesc(buoy)} - [{buoyIsAssignedTo(
+								buoy?.name,
+								$storedDayReservations
+							)}]</option
 						>
 					{/each}
-				</div>
-				<input type="hidden" name="owTimeManual" value={owTime} {disabled} />
-				<input type="hidden" name="owTime" value={owTime} />
-				{#if isAmFull && owTime === OWTime.AM}
-					<header class="bg-status-rejected p-2 rounded-md">
-						Morning session is full please book in the afternoon/PM instead.
-					</header>
-				{:else if isPmFull && owTime === OWTime.PM}
-					<header class="bg-status-rejected p-2 rounded-md">
-						Afternoon session is full, try to book for AM or another day instead.
-					</header>
-				{/if}
-			</div>
-		</InputLabel>
+				</select>
+			</InputLabel>
+		{/if}
+
 		{#if isMyReservation($storedUser, rsv) || adminView($storedUser, viewOnly)}
 			<InputLabel label="Target Depth" forInput="formMaxDepth">
 				<input
