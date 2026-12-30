@@ -102,7 +102,12 @@
 {/if}
 {#each rsvGroups as { month, rsvs } (month)}
 	<section class="bookings">
-		<h2>{month}</h2>
+		<header>
+			<h2>{month}</h2>
+			{#if resPeriod === 'past'}
+				<p class="month-total">Total <strong>₱{totalThisMonth(rsvs)}</strong></p>
+			{/if}
+		</header>
 		{#each rsvs as rsv (rsv.id)}
 			<article>
 				<button class="booking" on:click={() => showViewRsv(rsv)}>
@@ -133,9 +138,6 @@
 				{/if}
 			</article>
 		{/each}
-		{#if resPeriod === 'past'}<p class="month-total">
-				{month} total · ₱{totalThisMonth(rsvs)}
-			</p>{/if}
 	</section>
 {/each}
 
@@ -154,11 +156,35 @@
 		text-align: left;
 		margin: 24px 0;
 	}
+	header {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 6px 12px;
+		margin-bottom: 12px;
+	}
 	h2 {
 		color: var(--mist-sub);
 		font-size: 17px;
 		font-weight: 600;
-		margin: 0 0 12px;
+		margin: 0;
+	}
+	.month-total {
+		display: flex;
+		align-items: baseline;
+		gap: 8px;
+		margin: 0 0 0 auto;
+		padding: 5px 12px;
+		border-radius: 9px;
+		background: var(--mist-tint);
+		color: var(--mist-link);
+		font-size: 14px;
+		font-weight: 600;
+	}
+	.month-total strong {
+		font-size: 16px;
+		font-weight: 700;
+		color: inherit;
 	}
 	article {
 		display: flex;
@@ -254,8 +280,7 @@
 	.rejected {
 		color: var(--mist-danger);
 	}
-	.price,
-	.month-total {
+	.price {
 		color: var(--mist-sub);
 		font-weight: 600;
 		text-align: right;
@@ -295,6 +320,13 @@
 		}
 	}
 	@media (max-width: 390px) {
+		h2 {
+			font-size: 15px;
+		}
+		.month-total {
+			gap: 5px;
+			padding: 4px 8px;
+		}
 		.booking {
 			grid-template-columns: 40px 1fr;
 		}
