@@ -1,6 +1,10 @@
 <script lang="ts">
 	export let name: string;
 	const paths: Record<string, string> = {
+		bookings:
+			'M7 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M7 3v4m10-4v4M7 5h10M8 13l3 3 5-5',
+		bills:
+			'M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16l-2-2-2 2-2-2-2 2-2-2-2 2-2-2-2 2ZM8 8h8m-8 5h5',
 		calendar: 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4',
 		openwater: 'M2 7q2.5-3 5 0t5 0 5 0 5 0M2 12q2.5-3 5 0t5 0 5 0 5 0M2 17q2.5-3 5 0t5 0 5 0 5 0',
 		pool: 'M6 14V6a3 3 0 0 1 6 0M15 14V6a3 3 0 0 1 6 0M6 9h9M6 13h9M2 18q2.5-3 5 0t5 0 5 0 5 0',

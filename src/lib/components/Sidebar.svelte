@@ -263,7 +263,7 @@
 						{/if}
 					</SidebarDropdownWrapper>
 				{/if}
-				<SidebarItem label="My Reservations" href="/" on:click={toggleSide}
+				<SidebarItem label="My Reservations" href="/my-reservations" on:click={toggleSide}
 					><NavIcon slot="icon" name="calendar" /></SidebarItem
 				>
 				<SidebarDropdownWrapper bind:isOpen={isOpenCalendarsMenu} label="Calendars">

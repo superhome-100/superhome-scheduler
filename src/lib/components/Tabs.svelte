@@ -1,23 +1,24 @@
-<script context="module">
+<script context="module" lang="ts">
 	export const TABS = {};
 </script>
 
-<script>
+<script lang="ts">
 	export let tabIndex = 0;
 	export let disableNav = false;
 	import { swipe } from 'svelte-gestures';
-	import { setContext, onDestroy } from 'svelte';
+	import { createEventDispatcher, setContext, onDestroy } from 'svelte';
 	import { writable } from 'svelte/store';
 
-	const tabs = [];
-	const panels = [];
-	const selectedTab = writable(null);
-	const selectedPanel = writable(null);
+	const dispatch = createEventDispatcher<{ change: number }>();
+	const tabs: object[] = [];
+	const panels: object[] = [];
+	const selectedTab = writable<object | undefined>();
+	const selectedPanel = writable<object | undefined>();
 
 	setContext(TABS, {
-		registerTab: (tab) => {
+		registerTab: (tab: object) => {
 			tabs.push(tab);
-			selectedTab.update((current) => current || tab);
+			if (tabs.length - 1 === tabIndex) selectedTab.set(tab);
 
 			onDestroy(() => {
 				const i = tabs.indexOf(tab);
@@ -28,9 +29,9 @@
 			});
 		},
 
-		registerPanel: (panel) => {
+		registerPanel: (panel: object) => {
 			panels.push(panel);
-			selectedPanel.update((current) => current || panel);
+			if (panels.length - 1 === tabIndex) selectedPanel.set(panel);
 
 			onDestroy(() => {
 				const i = panels.indexOf(panel);
@@ -41,13 +42,7 @@
 			});
 		},
 
-		selectTab: (tab) => {
-			if (!disableNav) {
-				const i = tabs.indexOf(tab);
-				selectedTab.set(tab);
-				selectedPanel.set(panels[i]);
-			}
-		},
+		selectTab: (tab: object) => selectIndex(tabs.indexOf(tab)),
 
 		selectedTab,
 		selectedPanel
@@ -58,15 +53,22 @@
 		$selectedPanel = panels[tabIndex];
 	}
 
+	function selectIndex(index: number) {
+		if (disableNav || !tabs[index] || tabIndex === index) return;
+		tabIndex = index;
+		dispatch('change', index);
+	}
+
 	function nextTab() {
-		tabIndex = (tabIndex + 1) % tabs.length;
+		selectIndex((tabIndex + 1) % tabs.length);
 	}
 
 	function prevTab() {
-		tabIndex = (tabs.length + tabIndex - 1) % tabs.length;
+		selectIndex((tabs.length + tabIndex - 1) % tabs.length);
 	}
 
-	function handleKeypress(e) {
+	function handleKeypress(e: KeyboardEvent) {
+		if (!(e.target instanceof HTMLElement)) return;
 		const { tagName } = e.target;
 		const isEditable = e.target.isContentEditable;
 		// Filter out inputs, textareas, and contenteditable elements
@@ -82,7 +84,7 @@
 		}
 	}
 
-	function handleSwipe(event) {
+	function handleSwipe(event: CustomEvent<{ direction: string }>) {
 		if (!disableNav) {
 			if (event.detail.direction === 'left') {
 				nextTab();
