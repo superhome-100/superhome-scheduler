@@ -14,54 +14,43 @@ export const maxClassroomEnd = (stns: SettingsManager, date: string): number =>
 export const resCutoff = (stns: SettingsManager, date: string): number =>
 	dtu.timeStrToMin(stns.getReservationCutOffTime(date));
 export const openwaterResCutoffDayjs = (stns: SettingsManager, date: string): Dayjs => {
-	const hhmm = dtu.parseHM(stns.getReservationCutOffTime(date))
-	return dtu.PanglaoDayJs(date).subtract(1, 'day').hour(hhmm.hour).minute(hhmm.min);
-}
+	// The setting belongs to the dive date. Its cutoff is on the prior business day.
+	return dtu.fromPanglaoDateTimeStringToDayJs(
+		dtu.addCalendarDays(date, -1),
+		dtu.completeHHMM(stns.getReservationCutOffTime(date))
+	);
+};
 
 export const inc = (stns: SettingsManager, date: string): number =>
 	dtu.timeStrToMin(stns.getReservationIncrement(date));
-
-export const minuteOfDay = (date: Dayjs): number => date.hour() * 60 + date.minute();
-
-export function validReservationDate(
-	stns: SettingsManager,
-	date: Date,
-	category: ReservationCategory
-) {
-	return dtu.datetimeToLocalDateStr(date) >= minValidDateStr(stns, category);
-}
 
 export function beforeResCutoff(
 	stns: SettingsManager,
 	dateStr: string,
 	startTime: string,
-	category: ReservationCategoryT
+	category: ReservationCategoryT,
+	now = Date.now()
 ): boolean {
-	const now = dtu.PanglaoDayJs();
-	const dateJs = dtu.fromPanglaoDateTimeStringToDayJs(dateStr, startTime);
+	const cutoff = category === ReservationCategory.openwater
+		? openwaterResCutoffDayjs(stns, dateStr)
+		: dtu.fromPanglaoDateTimeStringToDayJs(dateStr, startTime);
+	return now < cutoff.valueOf();
+}
 
-	// For pool and classroom, allow booking if target time is in the future
-	if (
-		[ReservationCategory.pool, ReservationCategory.classroom].includes(
-			category as ReservationCategory
-		)
-	) {
-		return now < dateJs;
-	} else {
-		const resCutoffDt = openwaterResCutoffDayjs(stns, dateStr);
-		return now < resCutoffDt;
-	}
+// Keep the existing whole-minute rule, independently of the host's DST offset.
+export function minutesUntilStart(date: string, time: string, now = Date.now()) {
+	const start = dtu.fromPanglaoDateTimeStringToDayJs(date, time);
+	return Math.trunc((start.valueOf() - now) / 60_000);
 }
 
 export function beforeCancelCutoff(
 	stns: SettingsManager,
 	dateStr: string,
 	startTime: string,
-	category: ReservationCategoryT
+	category: ReservationCategoryT,
+	now = Date.now()
 ): boolean {
-	const now = dtu.PanglaoDayJs();
-	const startDt = dtu.fromPanglaoDateTimeStringToDayJs(dateStr, startTime);
-	const diffInMin = startDt.diff(now, 'minutes');
+	const diffInMin = minutesUntilStart(dateStr, startTime, now);
 	if (
 		[ReservationCategory.pool, ReservationCategory.classroom].includes(
 			category as ReservationCategory
@@ -114,39 +103,25 @@ export const startTimesHHMM = (stns: SettingsManager, dateStr: string, cat: Rese
 export const endTimesHHMM = (stns: SettingsManager, dateStr: string, cat: ReservationCategoryT) =>
 	getStartEndTimesHHMM(stns, dateStr, cat).slice(1);
 
-export function minValidDateStr(stns: SettingsManager, category: ReservationCategoryT) {
-	const now = dtu.PanglaoDayJs();
-	const todayStr = dtu.getYYYYMMDD(now)
-	if (
-		[ReservationCategory.pool, ReservationCategory.classroom].includes(
-			category as ReservationCategory
-		)
-	) {
-		const sTs = startTimesHHMM(stns, todayStr, category);
-		const lastSlotHHMM = sTs[sTs.length - 1];
-		const lastSlotDj = dtu.fromPanglaoDateTimeStringToDayJs(todayStr, lastSlotHHMM)
-		if (now < lastSlotDj) {
-			return dtu.getYYYYMMDD(now);
-		} else {
-			return dtu.getYYYYMMDD(now.add(1, "day"));
-		}
-	} else {
-		if (now < openwaterResCutoffDayjs(stns, todayStr)) {
-			return dtu.getYYYYMMDD(now);
-		} else {
-			return dtu.getYYYYMMDD(now.add(1, "day"));
-		}
+export function minValidDateStr(
+	stns: SettingsManager,
+	category: ReservationCategoryT,
+	now = Date.now()
+) {
+	const today = dtu.getYYYYMMDD(now);
+	const tomorrow = dtu.addCalendarDays(today, 1);
+	if (category === ReservationCategory.openwater) {
+		return now < openwaterResCutoffDayjs(stns, tomorrow).valueOf()
+			? tomorrow
+			: dtu.addCalendarDays(today, 2);
 	}
+
+	const slots = startTimesHHMM(stns, today, category);
+	const last = slots[slots.length - 1];
+	return last && beforeResCutoff(stns, today, last, category, now) ? today : tomorrow;
 }
 
-export function maxValidDate(stns: SettingsManager) {
-	let today = dtu.PanglaoDate();
-	let todayStr = dtu.datetimeToLocalDateStr(today);
-	let maxDay = dtu.PanglaoDate();
-	maxDay.setDate(today.getDate() + stns.getReservationLeadTimeDays(todayStr));
-	return maxDay;
-}
-
-export function maxValidDateStr(stns: SettingsManager) {
-	return dtu.datetimeToLocalDateStr(maxValidDate(stns));
+export function maxValidDateStr(stns: SettingsManager, now = Date.now()) {
+	const today = dtu.getYYYYMMDD(now);
+	return dtu.addCalendarDays(today, stns.getReservationLeadTimeDays(today));
 }

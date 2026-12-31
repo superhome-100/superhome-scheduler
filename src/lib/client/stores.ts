@@ -1,6 +1,7 @@
 import { writable, readable, type Readable } from 'svelte/store';
 import { supabase_es, type EventType } from './supabase_event_source';
-import { getYYYYMMDD, PanglaoDate } from '$lib/datetimeUtils';
+import { storedCurrentDay } from './clock';
+export { storedCurrentDay };
 import { defaultDateSettings, getDaySettings, type DaySettings } from '$lib/dateSettings';
 import { fallbackSettingsManager, getSettingsManager, type SettingsManager } from '$lib/settings';
 import {
@@ -217,17 +218,6 @@ export const { value: storedSettings, isLoading: storedSettingsLoading } =
             return r;
         }, "Settings");
 
-/**
- * refreshes in every minute
- */
-export const storedCurrentDay = readable<string>(getYYYYMMDD(PanglaoDate()), (set) => {
-    const iid = setInterval(() => {
-        // no need for change detection, svelte can do it because it is a plain string
-        set(getYYYYMMDD(PanglaoDate()));
-    }, 60 * 1000);
-    return () => clearInterval(iid);
-});
-
 export const { value: storedUser } =
     readableWithSubscriptionToCore<UserEx | null>('storedUser',
         null, async ({ supabase, user }) => {
@@ -269,11 +259,10 @@ export const { value: storedPriceTemplates } =
         }, "PriceTemplates");
 
 export const { value: storedIncomingReservations, isLoading: storedIncomingReservationsLoading } =
-    readableWithSubscriptionToCore<ReservationEx[]>('storedIncomingReservations',
-        [], async ({ supabase, user }) => {
-            const r = await getIncomingReservations(user, supabase);
-            return r;
-        }, "Reservations", "Users");
+    readableWithSubscriptionToCoreAndParam<ReservationEx[], string>('storedIncomingReservations',
+        [], true, storedCurrentDay,
+        async ({ supabase, user }) => getIncomingReservations(user, supabase),
+        "Reservations", "Users");
 
 export const { value: storedPastReservations, isLoading: storedPastReservationsLoading } =
     readableWithSubscriptionToCoreAndParam<ReservationEx[], string>('storedPastReservations',
@@ -313,10 +302,10 @@ export const { value: storedDaySettings, isLoading: storedDaySettingsLoading } =
             return dateSettings;
         }, "DaySettings");
 
-export const storedReservationsSummary_param = writable<{ startDay: Date, endDay: Date }>();
+export const storedReservationsSummary_param = writable<{ startDay: string, endDay: string }>();
 
 export const { value: storedReservationsSummary, isLoading: storedReservationsSummaryLoading } =
-    readableWithSubscriptionToCoreAndParam<Record<string, DateReservationSummary>, { startDay: Date, endDay: Date }>('storedReservationsSummary',
+    readableWithSubscriptionToCoreAndParam<Record<string, DateReservationSummary>, { startDay: string, endDay: string }>('storedReservationsSummary',
         {}, true,
         storedReservationsSummary_param,
         async ({ supabase }, { startDay, endDay }) => {

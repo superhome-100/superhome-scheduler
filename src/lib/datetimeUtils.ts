@@ -7,23 +7,27 @@ dayjs.extend(timezone);
 
 export { dayjs };
 
+const panglaoZone = 'Asia/Manila';
+// Format instants directly in the business zone. Do not reconstruct Manila wall
+// time in the device zone, where it could fall in a daylight-saving gap.
+const businessDate = new Intl.DateTimeFormat('en-US', {
+	timeZone: panglaoZone, year: 'numeric', month: '2-digit', day: '2-digit'
+});
+
 export const fromPanglaoDateTimeStringToDayJs = (date: string, time?: string) =>
-	dayjs.tz(date + (time ? `T${time}` : ''), 'Asia/Manila');
+	dayjs.tz(date + (time ? `T${time}` : ''), panglaoZone);
 
 export const PanglaoDayJs = (
 	date?: string | number | dayjs.Dayjs | Date | null | undefined
-): Dayjs => dayjs.tz(date, 'Asia/Manila');
+): Dayjs => dayjs.tz(date, panglaoZone);
 
-export const PanglaoDate = () => PanglaoDayJs().toDate();
+// Calendar arithmetic on date-only values must never pass through host-local midnight.
+export const addCalendarDays = (date: string, days: number) =>
+	dayjs.utc(date).add(days, 'day').format('YYYY-MM-DD');
 
 export const firstOfMonthStr = (dateStr: string) => {
-	let m = /([0-9]+-[0-9]+-)[0-9]+/.exec(dateStr);
-	return m[1] + '01';
+	return dateStr.slice(0, 7) + '-01';
 };
-
-export function datetimeToLocalDateStr(datetime: Date | string) {
-	return dayjs(datetime).locale('en-US').format('YYYY-MM-DD');
-}
 
 export const minToHHMM = (min: number) =>
 	`${Math.floor(min / 60)}`.padStart(2, '0') + ':' + `${min % 60}`.padStart(2, '0') + ':00';
@@ -59,15 +63,17 @@ export function timeLT(timeA: string, timeB: string) {
 	return !timeGE(timeA, timeB);
 }
 
-export const getYYYYMMDD = (date?: Date | string | Dayjs) =>
-	dayjs(date ?? PanglaoDayJs()).format('YYYY-MM-DD');
-export const getYYYYMM = (date?: Date | string | Dayjs) =>
-	dayjs(date ?? PanglaoDayJs()).format('YYYY-MM');
-
-export const firstLastDayOfMonth = (date?: Date) => {
-	const now = date ?? new Date();
-	return {
-		startDay: new Date(now.getFullYear(), now.getMonth(), 1),
-		endDay: new Date(now.getFullYear(), now.getMonth() + 1, 0)
-	};
+// Date and epoch values represent instants. Calendar strings and Dayjs values
+// already carry their intended calendar fields.
+export const getYYYYMMDD = (date: Date | number | string | Dayjs = Date.now()) => {
+	if (dayjs.isDayjs(date)) return date.format('YYYY-MM-DD');
+	if (typeof date === 'string' && !/(?:Z|[+-]\d{2}:?\d{2})$/i.test(date)) {
+		return dayjs.utc(date).format('YYYY-MM-DD');
+	}
+	const instant = typeof date === 'string' ? Date.parse(date) : date;
+	const fields = Object.fromEntries(businessDate.formatToParts(instant).map(p => [p.type, p.value]));
+	return `${fields.year}-${fields.month}-${fields.day}`;
 };
+
+export const getYYYYMM = (date?: Date | number | string | Dayjs) =>
+	getYYYYMMDD(date).slice(0, 7);

@@ -11,7 +11,7 @@ import type {
 } from '$types';
 import type { Tables, TablesInsert, TablesUpdate } from '$lib/supabase.types';
 import { ReservationCategory, ReservationStatus, ReservationType, OWTime } from '$types';
-import { timeStrToMin, PanglaoDayJs, fromPanglaoDateTimeStringToDayJs } from '$lib/datetimeUtils';
+import { dayjs, timeStrToMin, getYYYYMMDD } from '$lib/datetimeUtils';
 import { getTimeOverlapSupabaseFilter } from '$utils/reservation-queries';
 import { type SettingsManager } from '../settings';
 import { getDaySettings, type DaySettings } from '$lib/dateSettings';
@@ -23,10 +23,9 @@ import {
 	throwIfUserIsDisabled,
 	ValidationError
 } from '$utils/validation';
-import { beforeCancelCutoff, beforeResCutoff } from '$lib/reservationTimes';
+import { beforeCancelCutoff, beforeResCutoff, maxValidDateStr, minutesUntilStart } from '$lib/reservationTimes';
 
 import _ from 'lodash';
-import dayjs from 'dayjs';
 import Papa from 'papaparse';
 import { supabaseServiceRole } from './supabase';
 import { pushNotificationService } from './push';
@@ -39,8 +38,8 @@ import {
 
 export async function getReservationsCsv() {
 	// download all rsvs from the 1st day of the previous month
-	const dateStr = dayjs()
-		.month(dayjs().month() - 1)
+	const dateStr = dayjs.utc(getYYYYMMDD())
+		.subtract(1, 'month')
 		.startOf('month')
 		.locale('en-US')
 		.format('YYYY-MM-DD');
@@ -208,6 +207,16 @@ function validatePlatformSchedule(settings: SettingsManager, type: string | null
 	}
 }
 
+function checkBookingHorizon(settings: SettingsManager, date: string) {
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || getYYYYMMDD(date) !== date) {
+		throw new ValidationError('Please choose a valid reservation date.');
+	}
+	const latest = maxValidDateStr(settings);
+	if (date > latest) {
+		throw new ValidationError(`Please choose a reservation date on or before ${latest}.`);
+	}
+}
+
 async function throwIfSubmissionIsInvalid(settings: SettingsManager, sub: Submission) {
 	if (!settings.getOpenForBusiness(sub.date)) {
 		throw new ValidationError('We are closed on this date; please choose a different date');
@@ -354,6 +363,7 @@ export async function submitReservation(
 	formData: AppFormData,
 	settings: SettingsManager
 ) {
+	checkBookingHorizon(settings, formData.get('date'));
 	const sub = unpackSubmitForm(actor.id, formData, settings);
 	await throwIfSubmissionIsInvalid(settings, sub);
 	await checkEventFull(sub.date, sub.owTime);
@@ -586,6 +596,9 @@ export async function modifyReservation(actor: User, formData: AppFormData, sett
 	if (!(orig.user === actor.id || actor.privileges === 'admin'))
 		throw Error(`unathorised reservation modification ${id} by ${actor.id}`);
 	throwIfReservationIsInvalid(orig)
+	// Keep same-date edits available if the configured horizon has since shortened.
+	const requestedDate = formData.get('date');
+	if (requestedDate !== orig.date) checkBookingHorizon(settings, requestedDate);
 	let sub = await unpackModifyForm(settings, formData, orig);
 	const daySettings = await getDaySettings(supabaseServiceRole, sub.date);
 
@@ -758,7 +771,7 @@ export async function cancelReservation(actor: User, formData: AppFormData, sett
 	let status = ReservationStatus.canceled;
 	if (sub.owTime) {
 		const reservationLateCancelPenalty1OffsetMins = settings.get('reservationLateCancelPenalty1OffsetMins', sub.date);
-		const minutesUntilEvent = fromPanglaoDateTimeStringToDayJs(sub.date, sub.startTime).diff(PanglaoDayJs(), 'minutes');
+		const minutesUntilEvent = minutesUntilStart(sub.date, sub.startTime);
 		if (minutesUntilEvent < reservationLateCancelPenalty1OffsetMins) {
 			const ds = await getDaySettings(supabaseServiceRole, sub.date)
 			if ((sub.owTime === OWTime.AM && ds.ow_am_full) || (sub.owTime === OWTime.PM && ds.ow_pm_full)) {

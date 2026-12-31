@@ -5,11 +5,11 @@
 	import ReservationDialog from '$lib/components/ReservationDialog.svelte';
 	import Modal from '$lib/components/Modal.svelte';
 	import Chevron from '$lib/components/Chevron.svelte';
-	import { getYYYYMM, getYYYYMMDD, PanglaoDayJs } from '$lib/datetimeUtils';
+	import { getYYYYMM, getYYYYMMDD, dayjs } from '$lib/datetimeUtils';
 	import { CATEGORIES } from '$lib/constants';
 	import type { ReservationCategory } from '$types';
 	import { pushState } from '$app/navigation';
-	import dayjs from 'dayjs';
+	import { storedCurrentDay } from '$lib/client/clock';
 	import {
 		storedReservationsSummary,
 		storedReservationsSummary_param,
@@ -23,10 +23,9 @@
 	let categories = [...CATEGORIES];
 
 	$: category = data.category as ReservationCategory;
-	$: day = dayjs(data.month.substring(0, 7) + '-01');
+	$: day = dayjs.utc(data.month.substring(0, 7) + '-01');
 
-	function getWeeksInMonth(year: number, month: number) {
-		const startOfMonth = dayjs().year(year).month(month).startOf('month');
+	function getWeeksInMonth(startOfMonth: dayjs.Dayjs) {
 		const endOfMonth = startOfMonth.endOf('month');
 
 		let date = startOfMonth.startOf('week');
@@ -43,15 +42,15 @@
 		return weeks;
 	}
 
-	$: monthDates = getWeeksInMonth(day.get('year'), day.get('month'));
+	$: monthDates = getWeeksInMonth(day);
 
 	$: {
 		const firstWeek = monthDates[0];
 		const lastWeek = monthDates[monthDates.length - 1];
 		if (lastWeek.length > 0) {
 			storedReservationsSummary_param.set({
-				startDay: firstWeek[0].toDate(),
-				endDay: lastWeek[lastWeek.length - 1].toDate()
+				startDay: getYYYYMMDD(firstWeek[0]),
+				endDay: getYYYYMMDD(lastWeek[lastWeek.length - 1])
 			});
 		}
 	}
@@ -98,7 +97,8 @@
 				pushState(`/multi-day/${category}/${getYYYYMM(day)}`, { showModal: false });
 			} else if (e.keyCode == 84) {
 				// letter 't'
-				day = dayjs();
+				day = dayjs.utc(getYYYYMM() + '-01');
+				pushState(`/multi-day/${category}/${getYYYYMM(day)}`, { showModal: false });
 			}
 		}
 	}
@@ -127,7 +127,7 @@
 				<Chevron direction="right" svgClass="h-6 w-6" />
 			</span>
 			<span class="text-2xl"
-				>{day.format(day.year() === PanglaoDayJs().year() ? 'MMMM' : 'MMMM YYYY')}</span
+				>{day.format(day.year() === Number($storedCurrentDay.slice(0, 4)) ? 'MMMM' : 'MMMM YYYY')}</span
 			>
 		</div>
 		<span class="">

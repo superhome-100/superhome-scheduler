@@ -9,8 +9,7 @@ import {
 	type DateReservationReport,
 	type UserWithPriceTemplate
 } from '$types';
-import type { Dayjs } from 'dayjs';
-import { fromPanglaoDateTimeStringToDayJs, getYYYYMMDD, PanglaoDayJs } from '../datetimeUtils';
+import { fromPanglaoDateTimeStringToDayJs, getYYYYMMDD, addCalendarDays, dayjs } from '../datetimeUtils';
 
 
 export const getBuoys = async (supabase: SupabaseClient) => {
@@ -44,7 +43,7 @@ export const getBoatAssignmentsByDate = async (supabase: SupabaseClient, date: s
 
 export const getUserPastReservations = async (user: User, supabase: SupabaseClient, maxDateStr: string) => {
 	try {
-		const now = PanglaoDayJs();
+		const now = Date.now();
 
 		const { data } = await supabase
 			.from('ReservationsEx')
@@ -55,7 +54,7 @@ export const getUserPastReservations = async (user: User, supabase: SupabaseClie
 			.overrideTypes<ReservationEx[]>()
 			.throwOnError();
 
-		return data.filter(r => fromPanglaoDateTimeStringToDayJs(r.date, r.startTime) < now);
+		return data.filter(r => fromPanglaoDateTimeStringToDayJs(r.date, r.startTime).valueOf() < now);
 	} catch (error) {
 		console.error(error);
 		return []
@@ -65,28 +64,21 @@ export const getUserPastReservations = async (user: User, supabase: SupabaseClie
 export const getIncomingReservations = async (user: User, supabase: SupabaseClient) => {
 	try {
 		const daysLimit = 60;
-		const now = PanglaoDayJs();
-		const inXDays = now.clone().add(daysLimit, 'days');
-
-		const dateArray = [];
-		let currentDate: Dayjs = now;
-
-		while (currentDate.isBefore(inXDays)) {
-			dateArray.push(currentDate.format('YYYY-MM-DD'));
-			currentDate = currentDate.add(1, 'day');
-		}
+		const now = Date.now();
+		const today = getYYYYMMDD(now);
+		const inXDays = addCalendarDays(today, daysLimit);
 
 		const { data } = await supabase
 			.from('ReservationsEx')
 			.select('*')
 			.eq('user', user.id)
-			.gte('date', now.format('YYYY-MM-DD'))
-			.lt('date', inXDays.format('YYYY-MM-DD'))
+			.gte('date', today)
+			.lt('date', inXDays)
 			.in("status", [ReservationStatus.confirmed, ReservationStatus.pending, ReservationStatus.canceled_with_fee])
 			.overrideTypes<ReservationEx[]>()
 			.throwOnError();
 
-		return data.filter(r => now <= fromPanglaoDateTimeStringToDayJs(r.date, r.startTime));
+		return data.filter(r => now <= fromPanglaoDateTimeStringToDayJs(r.date, r.startTime).valueOf());
 	} catch (error) {
 		console.error(error);
 		return []
@@ -166,15 +158,11 @@ export const getReservationsByDate = async (supabase: SupabaseClient, date: stri
 	}
 };
 
-export const getReservationSummary = async (supabase: SupabaseClient, startDate: Date, endDate: Date) => {
+export const getReservationSummary = async (supabase: SupabaseClient, startStr: string, endStr: string) => {
 	try {
-		const startDj = PanglaoDayJs(startDate);
-		const endDj = PanglaoDayJs(endDate);
-		const numOfDays = endDj.diff(startDj, 'days') + 1;
-		const dateArray = Array.from({ length: numOfDays }).map((_, i) => getYYYYMMDD(startDj.add(i, 'days')));
-
-		const startStr = getYYYYMMDD(startDj)
-		const endStr = getYYYYMMDD(endDj)
+		const startDj = dayjs.utc(startStr);
+		const numOfDays = dayjs.utc(endStr).diff(startDj, 'days') + 1;
+		const dateArray = Array.from({ length: numOfDays }, (_, i) => getYYYYMMDD(startDj.add(i, 'day')));
 
 		const { data: reservations } = await supabase
 			.from('ReservationsReport')
