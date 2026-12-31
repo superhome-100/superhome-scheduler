@@ -1,4 +1,4 @@
-import { datetimeToLocalDateStr, dayjs, getYYYYMMDD, PanglaoDayJs } from './datetimeUtils';
+import { getYYYYMMDD, PanglaoDayJs } from './datetimeUtils';
 import { viewMode } from './stores';
 import { storedUsers } from '$lib/client/stores';
 import { get } from 'svelte/store';
@@ -78,7 +78,7 @@ export function getDaySchedule(
 	datetime: Date | string,
 	category: string
 ) {
-	const today = datetimeToLocalDateStr(datetime);
+	const today = getYYYYMMDD(datetime);
 	rsvs = rsvs.filter(
 		(v) =>
 			['pending', 'confirmed'].includes(v.status) && v.category === category && v.date === today
@@ -160,7 +160,7 @@ export const isOpenForBooking = (
 	category: ReservationCategory | ReservationCategoryT,
 	owTime: OWTimeT | null
 ) => {
-	const dateStr = getYYYYMMDD(dayjs(date));
+	const dateStr = getYYYYMMDD(date);
 	if (!sm.get('openForBusiness', dateStr)) return false;
 	switch (category) {
 		case ReservationCategory.pool:

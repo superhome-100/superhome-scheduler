@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { type DateReservationSummary, ReservationCategory } from '$types';
-	import dayjs from 'dayjs';
+	import { storedCurrentDay } from '$lib/client/clock';
 
 	import { getCategoryDatePath } from '$lib/url';
 	import { storedSettings } from '$lib/client/stores';
@@ -10,7 +10,7 @@
 	export let category: ReservationCategory;
 	export let summary: DateReservationSummary;
 
-	$: today = dayjs(date).isSame(dayjs(), 'date');
+	$: today = date === $storedCurrentDay;
 	$: isOpen = isOpenForBooking($storedSettings, date, category, null);
 </script>
 
@@ -21,7 +21,7 @@
 		href={getCategoryDatePath(category, date)}
 	>
 		<div class="h-full {isOpen ? '' : 'closed-day'}">
-			<p>{dayjs(date).get('date')}</p>
+			<p>{Number(date.slice(-2))}</p>
 			{#if summary}
 				{#if category === 'openwater' && summary.openwater.AM + summary.openwater.PM > 0}
 					<div class="rsv openwater session-count" class:full={summary.openwater.ow_am_full}>

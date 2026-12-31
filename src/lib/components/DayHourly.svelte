@@ -2,7 +2,7 @@
 	import { startTimesHHMM, endTimesHHMM } from '$lib/reservationTimes';
 	import { viewMode } from '$lib/stores';
 	import { storedDayReservations, storedSettings, storedUser, storedUsers } from '$lib/client/stores';
-	import { datetimeToLocalDateStr, timeStrToMin } from '$lib/datetimeUtils';
+	import { timeStrToMin } from '$lib/datetimeUtils';
 	import { getContext } from 'svelte';
 	import RsvTabs from '$lib/components/RsvTabs.svelte';
 	import { badgeColor, getDaySchedule, isOpenForBooking } from '$lib/utils';
@@ -38,10 +38,9 @@
 		return sph;
 	};
 
-	$: slotDiv = slotsPerHr(datetimeToLocalDateStr(date), category, $storedSettings);
+	$: slotDiv = slotsPerHr(date, category, $storedSettings);
 
-	const displayTimes = (date, category, sm: SettingsManager) => {
-		let dateStr = datetimeToLocalDateStr(date);
+	const displayTimes = (dateStr: string, category, sm: SettingsManager) => {
 		let st = startTimesHHMM(sm, dateStr, category);
 		let et = endTimesHHMM(sm, dateStr, category);
 		let hrs = [];

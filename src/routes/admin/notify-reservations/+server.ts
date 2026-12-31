@@ -2,9 +2,8 @@ import { json } from '@sveltejs/kit';
 import type { RequestEvent } from '@sveltejs/kit';
 import { checkAuthorisation, supabaseServiceRole } from '$lib/server/supabase';
 import { pushNotificationService } from '$lib/server/push';
-import dayjs from 'dayjs';
 import { OWTime, ReservationStatus, type Reservation, type ReservationCategory } from '$types';
-import { fromPanglaoDateTimeStringToDayJs, getYYYYMMDD, PanglaoDayJs } from '$lib/datetimeUtils';
+import { fromPanglaoDateTimeStringToDayJs, getYYYYMMDD } from '$lib/datetimeUtils';
 import { getSettingsManager } from '$lib/settings';
 
 interface RequestBody {
@@ -35,8 +34,8 @@ export async function POST({ request, locals: { supabase, safeGetSession } }: Re
 		if (!body) throw Error('missing body');
 		if (!happeningInTheNextHours) throw Error('missing happeningInTheNextHours');
 
-		const from = PanglaoDayJs();
-		const until = from.add(Number(happeningInTheNextHours), "hours");
+		const from = Date.now();
+		const until = from + Number(happeningInTheNextHours) * 3_600_000;
 		const fromStr = getYYYYMMDD(from);
 		const untilStr = getYYYYMMDD(until);
 
@@ -52,11 +51,11 @@ export async function POST({ request, locals: { supabase, safeGetSession } }: Re
 		if (owTime) {
 			query = query.eq("owTime", owTime as OWTime)
 		}
-		type ResX = Reservation & { _dt: dayjs.Dayjs }
+		type ResX = Reservation & { _dt: number }
 		const { data } = await query
 			.overrideTypes<ResX[]>()
 			.throwOnError();
-		data.forEach(rsv => { rsv._dt = fromPanglaoDateTimeStringToDayJs(rsv.date, rsv.startTime); });
+		data.forEach(rsv => { rsv._dt = fromPanglaoDateTimeStringToDayJs(rsv.date, rsv.startTime).valueOf(); });
 		const matches = data.filter(r => from <= r._dt && r._dt <= until);
 
 		const res = await Promise.all(matches.map(async (r) => {

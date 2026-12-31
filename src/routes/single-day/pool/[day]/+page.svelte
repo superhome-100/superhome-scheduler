@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { storedCurrentDay } from '$lib/client/clock';
 	import { swipe } from 'svelte-gestures';
 	import { goto } from '$app/navigation';
 	import CalendarCategories from '$lib/components/CalendarCategories.svelte';
@@ -68,7 +69,7 @@
 			</span>
 			<span class="text-2xl ml-2">
 				{dayJs.format(
-					dayJs.year() === PanglaoDayJs().year() ? 'MMM DD, dddd' : 'MMM DD, YYYY dddd'
+					dayJs.year() === Number($storedCurrentDay.slice(0, 4)) ? 'MMM DD, dddd' : 'MMM DD, YYYY dddd'
 				)}
 			</span>
 		</div>

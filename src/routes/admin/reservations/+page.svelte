@@ -32,9 +32,9 @@
 	let dayParam = $page.url.searchParams.get(dayParamKey) ?? undefined;
 	$: day = ((d) => {
 		try {
-			return PanglaoDayJs(d);
+			return PanglaoDayJs(d || getYYYYMMDD());
 		} catch {
-			return PanglaoDayJs();
+			return PanglaoDayJs(getYYYYMMDD());
 		}
 	})(dayParam);
 	$: dayStr = getYYYYMMDD(day);

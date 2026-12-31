@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { beforeCancelCutoff } from '$lib/reservationTimes';
-	import { timeStrToMin } from '$lib/datetimeUtils';
+	import { dayjs, timeStrToMin } from '$lib/datetimeUtils';
 	import { getContext } from 'svelte';
 	import Modal from './Modal.svelte';
 	import CancelDialog from './CancelDialog.svelte';
@@ -9,7 +9,7 @@
 	import NavIcon from './NavIcon.svelte';
 	import Chevron from './Chevron.svelte';
 	import { ReservationStatus } from '$types';
-	import dayjs from 'dayjs';
+	import { bookingClock } from '$lib/client/clock';
 	import { storedSettings } from '$lib/client/stores';
 	import { displayStatus } from '$lib/utils';
 
@@ -72,7 +72,7 @@
 		const sorted = sortChronologically(rsvs, resPeriod);
 
 		return sorted.reduce((grps, rsv) => {
-			const month = dayjs(rsv.date).format('MMMM YYYY');
+			const month = dayjs.utc(rsv.date).format('MMMM YYYY');
 			const monthGroup = grps.find((g) => g.month === month);
 			if (monthGroup) {
 				monthGroup.rsvs.push(rsv);
@@ -139,7 +139,7 @@
 			<article>
 				<button class="booking" on:click={() => showViewRsv(rsv)}>
 					<time datetime={rsv.date}
-						>{dayjs(rsv.date).format('ddd')}<b>{dayjs(rsv.date).format('DD')}</b></time
+						>{dayjs.utc(rsv.date).format('ddd')}<b>{dayjs.utc(rsv.date).format('DD')}</b></time
 					>
 					<span class="booking-info {rsv.category}">
 						<NavIcon name={rsv.category} />
@@ -158,7 +158,7 @@
 					>
 					<span class="booking-state {rsv.status}">{displayStatus(rsv.status)}</span>
 				</button>
-				{#if beforeCancelCutoff($storedSettings, rsv.date, rsv.startTime, rsv.category) && (rsv.status === ReservationStatus.confirmed || rsv.status === ReservationStatus.pending)}
+				{#if beforeCancelCutoff($storedSettings, rsv.date, rsv.startTime, rsv.category, $bookingClock) && (rsv.status === ReservationStatus.confirmed || rsv.status === ReservationStatus.pending)}
 					<Modal><CancelDialog {rsv} /></Modal>
 				{:else}
 					<span class="price">{rsv.price == null ? 'TBD' : '₱' + rsv.price}</span>

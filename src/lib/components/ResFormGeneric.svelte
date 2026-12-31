@@ -18,7 +18,7 @@
 	import DeleteIcon from '$lib/components/DeleteIcon.svelte';
 	import ExclamationCircle from '$lib/components/ExclamationCircle.svelte';
 	import InputLabel from './tiny_components/InputLabel.svelte';
-	import { PanglaoDayJs } from '$lib/datetimeUtils';
+	import { bookingClock } from '$lib/client/clock';
 
 	export let rsv: ReservationEx | null;
 	export let dayStr: string;
@@ -30,18 +30,16 @@
 	export let error = '';
 	export let extendDisabled = false;
 
-	const minValidDateStrVal = minValidDateStr($storedSettings, category);
-
-	// if we have reservation then the form should keep the day otherwise snap to the eariliest allowed one
-	let dayStrInput = rsv ? rsv.date : dayStr < minValidDateStrVal ? minValidDateStrVal : dayStr;
-	$: {
-		const d = PanglaoDayJs(dayStrInput);
-		if (d.isValid()) {
-			storedDayReservations_param.set({ day: dayStrInput });
-			dayStr = dayStrInput;
-		} else {
-			console.warn('invalid date', d, dayStrInput);
-		}
+	// Only choose a default on open. Never silently move a filled request at cutoff.
+	const initialMin = minValidDateStr($storedSettings, category);
+	let dayStrInput = rsv ? rsv.date : dayStr < initialMin ? initialMin : dayStr;
+	$: earliest = minValidDateStr($storedSettings, category, $bookingClock);
+	$: latest = maxValidDateStr($storedSettings, $bookingClock);
+	$: keepOriginal = rsv != null && dayStrInput === rsv.date;
+	$: outOfRange = !keepOriginal && (!dayStrInput || dayStrInput < earliest || dayStrInput > latest);
+	$: if (dayStrInput) {
+		storedDayReservations_param.set({ day: dayStrInput });
+		dayStr = dayStrInput;
 	}
 
 	$: disabled = viewOnly || restrictModify;
@@ -204,11 +202,21 @@
 				name="date"
 				id="formDate"
 				class="w-full"
-				min={minValidDateStrVal}
-				max={maxValidDateStr($storedSettings)}
+				min={keepOriginal && dayStrInput < earliest ? dayStrInput : earliest}
+				max={keepOriginal && dayStrInput > latest ? dayStrInput : latest}
+				required
 				bind:value={dayStrInput}
 				{disabled}
 			/>
+			{#if outOfRange && !disabled}
+				<div role="alert">
+					{#if earliest > latest}
+						No dates are currently available.
+					{:else}
+						Choose a date from {earliest} to {latest} (Philippine time).
+					{/if}
+				</div>
+			{/if}
 		</InputLabel>
 		<slot name="sessionTime" />
 		<InputLabel forInput="formCategory" label="Category">
@@ -321,7 +329,7 @@
 				type="submit"
 				class="mist-primary"
 				tabindex="6"
-				disabled={!$canSubmit || extendDisabled}
+				disabled={!$canSubmit || extendDisabled || outOfRange}
 				hidden={viewOnly}
 			>
 				{#if rsv}

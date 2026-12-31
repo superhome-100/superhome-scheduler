@@ -1,14 +1,14 @@
 <script lang="ts">
 	import ResFormGeneric from '$lib/components/ResFormGeneric.svelte';
-	import { startTimesHHMM, endTimesHHMM, minuteOfDay } from '$lib/reservationTimes';
-	import { timeStrToMin, getYYYYMMDD, PanglaoDayJs } from '$lib/datetimeUtils';
+	import { startTimesHHMM, endTimesHHMM, beforeResCutoff } from '$lib/reservationTimes';
+	import { timeStrToMin, getYYYYMMDD } from '$lib/datetimeUtils';
 	import { canSubmit } from '$lib/stores';
 	import { adminView, resTypeModDisabled } from '$lib/utils';
 	import { ReservationType } from '$types';
 	import type { ReservationEx, ReservationCategoryT } from '$types';
 	import InputLabel from './tiny_components/InputLabel.svelte';
 	import { storedSettings, storedUser } from '$lib/client/stores';
-	import { type SettingsManager } from '$lib/settings';
+	import { bookingClock } from '$lib/client/clock';
 
 	export let category: ReservationCategoryT = 'pool';
 	export let rsv: ReservationEx | null = null;
@@ -25,26 +25,21 @@
 	let lanes = $storedSettings.getPoolLanes(dayStr);
 	let rooms = $storedSettings.getClassrooms(dayStr);
 
-	const getStartTimes = (sm: SettingsManager, date: string, category: ReservationCategoryT) => {
-		let startTs = startTimesHHMM(sm, date, category);
-		let today = PanglaoDayJs();
-		if (!disabled && date === getYYYYMMDD(today)) {
-			let now = minuteOfDay(today);
-			startTs = startTs.filter((time) => timeStrToMin(time) > now);
-			if (startTs.length == 0) {
-				startTs = startTimesHHMM(sm, date, category);
-			}
-		}
-		return startTs;
-	};
+	$: allStarts = startTimesHHMM($storedSettings, dayStr, category);
+	$: starts = !disabled && dayStr === getYYYYMMDD($bookingClock)
+		? allStarts.filter((time) => beforeResCutoff($storedSettings, dayStr, time, category, $bookingClock))
+		: allStarts;
 
-	let chosenStart =
-		rsv == null
-			? getStartTimes($storedSettings, dayStr, category)[0]
-			: rsv.startTime.substring(0, 5);
-
-	let chosenEnd =
-		rsv == null ? getStartTimes($storedSettings, dayStr, category)[1] : rsv.endTime.substring(0, 5);
+	let chosenStart = rsv?.startTime.substring(0, 5);
+	let chosenEnd = rsv?.endTime.substring(0, 5);
+	$: if (!chosenStart && starts.length) chosenStart = starts[0];
+	$: expired = !disabled && !!chosenStart && !starts.includes(chosenStart);
+	$: ends = endTimesHHMM($storedSettings, dayStr, category).filter(
+		(time) => chosenStart && validEndTime(chosenStart, time)
+	);
+	$: if (!disabled && ends.length && (!chosenEnd || !ends.includes(chosenEnd))) {
+		chosenEnd = ends[0];
+	}
 
 	let autoOrCourse =
 		rsv == null ? (resType == null ? ReservationType.autonomous : resType) : rsv.resType;
@@ -54,11 +49,11 @@
 	$canSubmit = true;
 	$: showBuddyFields = autoOrCourse === 'autonomous';
 
-	const validEndTime = (startTime: string, endTime: string) => {
+	function validEndTime(startTime: string, endTime: string) {
 		let start = timeStrToMin(startTime);
 		let end = timeStrToMin(endTime);
 		return end > start && end - start <= maxTimeHours * 60;
-	};
+	}
 </script>
 
 <ResFormGeneric
@@ -66,26 +61,31 @@
 	{viewOnly}
 	{restrictModify}
 	{showBuddyFields}
+	extendDisabled={!disabled && (expired || !starts.length || !ends.length)}
 	bind:dayStr
 	bind:category
 	{rsv}
 >
 	<svelte:fragment slot="sessionTime">
 		<InputLabel forInput="formStart" label="Start Time">
-			<select id="formStart" class="w-full" {disabled} bind:value={chosenStart} name="startTime">
-				{#each getStartTimes($storedSettings, dayStr, category) as t (t)}
+			<select id="formStart" class="w-full" {disabled} bind:value={chosenStart} name="startTime" required>
+				{#if expired}
+					<option disabled value={chosenStart}>{chosenStart} (unavailable)</option>
+				{/if}
+				{#each starts as t (t)}
 					<option value={t}>{t}</option>
 				{/each}
 			</select>
+			{#if expired && starts.length}
+				<div role="alert">Please choose a new start time.</div>
+			{/if}
 		</InputLabel>
 	</svelte:fragment>
 	<svelte:fragment slot="inputExtension">
 		<InputLabel forInput="formEnd" label="End Time">
-			<select id="formEnd" class="w-full" {disabled} name="endTime" value={chosenEnd}>
-				{#each endTimesHHMM($storedSettings, dayStr, category) as t (t)}
-					{#if validEndTime(chosenStart, t)}
-						<option value={t}>{t}</option>
-					{/if}
+			<select id="formEnd" class="w-full" {disabled} name="endTime" bind:value={chosenEnd} required>
+				{#each ends as t (t)}
+					<option value={t}>{t}</option>
 				{/each}
 			</select>
 		</InputLabel>

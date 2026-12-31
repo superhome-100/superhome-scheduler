@@ -4,7 +4,7 @@ import { PRIVATE_VAPID_KEY } from '$env/static/private';
 import { supabaseServiceRole } from './supabase';
 import webpush, { type PushSubscription } from 'web-push';
 import type { ReservationRaw, User } from '$types';
-import { dayjs, fromPanglaoDateTimeStringToDayJs, getYYYYMMDD } from '$lib/datetimeUtils';
+import { addCalendarDays, dayjs, getYYYYMMDD } from '$lib/datetimeUtils';
 import { LRUCache } from 'lru-cache'
 import type { Json } from '$lib/supabase.types';
 import { getRandomElementUsingSeed } from '$lib/utils';
@@ -134,12 +134,13 @@ const reservationDetails = (rsv: ReservationRaw) => {
 const upperFirst = (s: string) => s.length > 0 ? s[0].toUpperCase() + s.substring(1) : '';
 
 const shortDateTime = (rsv: ReservationRaw) => {
-    const rsvStart = fromPanglaoDateTimeStringToDayJs(rsv.date, rsv.startTime);
-    const now = dayjs()
-    if (rsvStart.isSame(now, 'day')) {
+    // These are already Manila calendar fields, not an instant to convert.
+    const rsvStart = dayjs.utc(rsv.date + 'T' + rsv.startTime);
+    const today = getYYYYMMDD();
+    if (rsv.date === today) {
         return 'Today❗️' + rsvStart.format('HH:mm')
     }
-    if (rsvStart.isSame(now.add(1, 'day'), 'day')) {
+    if (rsv.date === addCalendarDays(today, 1)) {
         return 'Tmrw❗️' + rsvStart.format('HH:mm')
     }
     return rsvStart.format('DD/MMM HH:mm')

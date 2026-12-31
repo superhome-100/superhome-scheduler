@@ -1,6 +1,6 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
-import { fromPanglaoDateTimeStringToDayJs, PanglaoDayJs, getYYYYMMDD } from '$lib/datetimeUtils';
+import { fromPanglaoDateTimeStringToDayJs, firstOfMonthStr, getYYYYMMDD } from '$lib/datetimeUtils';
 import { AuthError, checkAuthorisation, supabaseServiceRole } from '$lib/server/supabase';
 import { ReservationStatus, type ReservationWithPrices } from '$types';
 import { console_error } from '$lib/server/sentry';
@@ -43,9 +43,9 @@ export async function GET({ request, locals: { safeGetSession } }: RequestEvent)
 			}
 		}
 
-		const now = PanglaoDayJs();
+		const now = Date.now();
 		const nowDay = getYYYYMMDD(now);
-		const firstOfMonth = getYYYYMMDD(new Date(now.year(), now.month()));
+		const firstOfMonth = firstOfMonthStr(nowDay);
 		// need to use supabaseServiceRole because this code run from scheduled worker without user so
 		// `locals:{supabase}` is not working here
 
@@ -63,7 +63,7 @@ export async function GET({ request, locals: { safeGetSession } }: RequestEvent)
 			.throwOnError();
 
 		const pastReservations = reservations.filter(
-			(r) => fromPanglaoDateTimeStringToDayJs(r.date, r.startTime) < now
+			(r) => fromPanglaoDateTimeStringToDayJs(r.date, r.startTime).valueOf() < now
 		);
 		const pastReservationsByUser = Object.groupBy(pastReservations, ({ user }) => user);
 
