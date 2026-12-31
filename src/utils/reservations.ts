@@ -50,7 +50,6 @@ export const getPriceForReservation = (rsv: Tables<'Reservations'> | Tables<'Res
 					}
 				case 'autonomousPlatform': return priceTemplate.platformOW;
 				case 'autonomousPlatformCBS': return priceTemplate.platformCBSOW;
-				case 'cbs': return priceTemplate.cbsOW;
 				case 'competitionSetupCBS':
 					return priceTemplate['comp-setupOW'];
 				case 'proSafety':

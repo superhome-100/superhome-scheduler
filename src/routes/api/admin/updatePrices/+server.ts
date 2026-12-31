@@ -74,7 +74,8 @@ export async function GET({ request, locals: { safeGetSession } }: RequestEvent)
 				if (rsv.category === 'openwater' && rsv.resType === 'autonomous') {
 					numberOfAutoOW++;
 				}
-				if (rsv.price !== null) {
+				// Legacy CBS reservations keep their stored price and have no current rate.
+				if (rsv.price !== null || rsv.resType === 'cbs') {
 					continue;
 				}
 				let price = getPriceForReservation(rsv, rsv.priceTemplate);

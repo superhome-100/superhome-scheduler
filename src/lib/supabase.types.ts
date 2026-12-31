@@ -216,7 +216,6 @@ export type Database = {
 					'autoOW-overMaxChargeableOWPerMonth': number;
 					'autoOW-PM': number | null;
 					autoPool: number;
-					cbsOW: number;
 					coachClassroom: number;
 					coachOW: number;
 					'coachOW-PM': number | null;
@@ -235,7 +234,6 @@ export type Database = {
 					'autoOW-overMaxChargeableOWPerMonth': number;
 					'autoOW-PM'?: number | null;
 					autoPool: number;
-					cbsOW: number;
 					coachClassroom: number;
 					coachOW: number;
 					'coachOW-PM'?: number | null;
@@ -254,7 +252,6 @@ export type Database = {
 					'autoOW-overMaxChargeableOWPerMonth'?: number;
 					'autoOW-PM'?: number | null;
 					autoPool?: number;
-					cbsOW?: number;
 					coachClassroom?: number;
 					coachOW?: number;
 					'coachOW-PM'?: number | null;
