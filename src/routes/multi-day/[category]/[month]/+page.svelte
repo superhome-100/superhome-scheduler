@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { swipe } from 'svelte-gestures';
 	import DayOfMonth from '$lib/components/DayOfMonth.svelte';
+	import CalendarCategories from '$lib/components/CalendarCategories.svelte';
 	import ReservationDialog from '$lib/components/ReservationDialog.svelte';
 	import Modal from '$lib/components/Modal.svelte';
 	import Chevron from '$lib/components/Chevron.svelte';
@@ -117,22 +118,7 @@
 
 {#if $storedUser}
 	<div class="calendar-tools">
-		<div class="dropdown">
-			<label tabindex="0" class="border border-gray-200 dark:border-gray-700 btn btn-fsh-dropdown"
-				>{category === "openwater" ? "Open Water" : category}</label
-			>
-			<ul tabindex="0" class="dropdown-content menu p-0 shadow bg-base-100 rounded-box w-fit">
-				{#each ['pool', 'openwater', 'classroom'] as cat}
-					{#if cat !== category}
-						<li>
-							<a class="text-xl active:bg-gray-300" href="/multi-day/{cat}/{getYYYYMM(day)}">
-								{cat === 'openwater' ? 'Open Water' : cat}
-							</a>
-						</li>
-					{/if}
-				{/each}
-			</ul>
-		</div>
+		<CalendarCategories {category} month={getYYYYMM(day)} />
 		<div class="date-step">
 			<span on:click={prevMonth} on:keypress={prevMonth} class="cursor-pointer">
 				<Chevron direction="left" svgClass="h-6 w-6" />

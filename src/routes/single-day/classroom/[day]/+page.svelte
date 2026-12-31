@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { swipe } from 'svelte-gestures';
 	import { goto } from '$app/navigation';
+	import CalendarCategories from '$lib/components/CalendarCategories.svelte';
 	import ReservationDialog from '$lib/components/ReservationDialog.svelte';
 	import Chevron from '$lib/components/Chevron.svelte';
 	import Modal from '$lib/components/Modal.svelte';
 	import { viewMode } from '$lib/stores';
-	import { CATEGORIES } from '$lib/constants';
 	import { ReservationCategory } from '$types';
 	import DayHourly from '$lib/components/DayHourly.svelte';
 
@@ -24,8 +24,6 @@
 	$: dayJs = PanglaoDayJs(dayStr);
 
 	const category = 'classroom';
-
-	let categories = [...CATEGORIES];
 
 	function prevDay() {
 		const day = getYYYYMMDD(dayJs.subtract(1, 'day'));
@@ -59,23 +57,7 @@
 
 {#if $storedUser}
 	<div class="calendar-tools">
-		<div class="dropdown">
-			<label tabindex="0" class="border border-gray-200 dark:border-gray-700 btn btn-fsh-dropdown"
-				>Classroom</label
-			>
-			<!-- svelte-ignore a11y-no-noninteractive-tabindex -->
-			<ul tabindex="0" class="dropdown-content menu p-0 shadow bg-base-100 rounded-box w-fit">
-				{#each categories as cat (cat)}
-					{#if cat !== category}
-						<li>
-							<a class="text-xl active:bg-gray-300" href={getCategoryDatePath(cat, dayStr)}>
-								{cat === 'openwater' ? 'Open Water' : cat}
-							</a>
-						</li>
-					{/if}
-				{/each}
-			</ul>
-		</div>
+		<CalendarCategories {category} {dayStr} />
 		<div class="date-step">
 			<span on:click={prevDay} on:keypress={prevDay} class="cursor-pointer">
 				<Chevron direction="left" svgClass="h-8 w-8" />
