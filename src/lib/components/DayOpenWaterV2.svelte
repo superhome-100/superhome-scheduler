@@ -67,6 +67,10 @@
 		return rsvs.reduce((acc, rsv) => acc + (rsv.numStudents ?? 0) + 1, 0);
 	};
 
+	// Count everyone in the session, including those without a boat assignment.
+	$: amTotal = getHeadCount(reservations.filter((r) => r.owTime === OWTime.AM));
+	$: pmTotal = getHeadCount(reservations.filter((r) => r.owTime === OWTime.PM));
+
 	type BuoyGrouping = {
 		id: string;
 		buoy: Buoy;
@@ -103,7 +107,6 @@
 					pmReservations: buoyPmReservation,
 					amAdminComment: amComment?.comment ?? undefined,
 					pmAdminComment: pmComment?.comment ?? undefined,
-					// only AM headcount is necessary
 					amHeadCount: getHeadCount(buoyAmReservation),
 					pmHeadCount: getHeadCount(buoyPmReservation)
 				};
@@ -126,18 +129,21 @@
 {#if isOpen || isAdmin}
 	<section class="ow-grid" class:showPM>
 		<div class="session-switch" role="group" aria-label="Displayed session">
-			<button aria-pressed={!showPM} on:click={() => (showPM = false)}
-				>AM Session{!isAMOpen ? ' · Closed' : isAmFull ? ' · Full' : ''}</button
-			>
-			<button aria-pressed={showPM} on:click={() => (showPM = true)}
-				>PM Session{!isPMOpen ? ' · Closed' : isPmFull ? ' · Full' : ''}</button
-			>
+			<button aria-pressed={!showPM} on:click={() => (showPM = false)}>
+				AM Session <span class="boat-count">{amTotal}</span>
+				{!isAMOpen ? ' · Closed' : isAmFull ? ' · Full' : ''}
+			</button>
+			<button aria-pressed={showPM} on:click={() => (showPM = true)}>
+				PM Session <span class="boat-count">{pmTotal}</span>
+				{!isPMOpen ? ' · Closed' : isPmFull ? ' · Full' : ''}
+			</button>
 		</div>
 		<header>
 			<div class="flex-none w-12 min-w-12">Buoy</div>
 			<div class="flex-none text-center" class:w-20={isAdmin} class:w-8={!isAdmin}>Boat</div>
 			<div class="session-head am">
 				<span>AM</span><span class="desktop-text">&nbsp;Session</span>
+				<span class="boat-count">{amTotal}</span>
 				{#if !isAMOpen}
 					<span class="bg-[#565843] text-white p-2 rounded-md">is closed 🔒</span>
 				{:else if isAmFull}
@@ -159,6 +165,7 @@
 			</div>
 			<div class="session-head pm">
 				<span>PM</span><span class="desktop-text">&nbsp;Session</span>
+				<span class="boat-count">{pmTotal}</span>
 				{#if !isPMOpen}
 					<span class="bg-[#565843] text-white p-2 rounded-md">is closed 🔒</span>
 				{:else if isPmFull}
@@ -356,6 +363,9 @@
 		color: var(--mist-sub);
 	}
 	@media (max-width: 700px) {
+		.session-head > .boat-count {
+			display: none;
+		}
 		.session-switch {
 			display: flex;
 			gap: 4px;
